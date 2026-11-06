@@ -7,6 +7,7 @@ from dataclasses import dataclass, field
 from datetime import date
 
 from src.config import DEGREE_LEVELS, ScoringPolicy
+from src.nlp.job_context import classify_units
 from src.nlp.sections import split_sections
 from src.utils.logger import get_logger
 
@@ -26,12 +27,16 @@ DEGREE_PATTERNS: dict[str, tuple[re.Pattern[str], ...]] = {
         re.compile(r"\bmaster'?s?\s+(of|in|degree)\b|\bmaster's\b|\bmasters\b", _I),
         re.compile(r"\b(M\.S\.|M\.Sc\.?|MSc|M\.Tech|MTech|MBA|M\.E\.|M\.Eng|MEng|MCA)(?![a-z])"),
         re.compile(r"\bMS\s+(in|of)\b"),
+        # "MS/PhD": an abbreviation followed by a slash and another degree.
+        re.compile(r"\b(MS|M\.S)(?=\.?\s*/\s*(Ph|D))"),
         re.compile(r"\bpost[\s-]?graduate degree\b", _I),
     ),
     "Bachelor": (
         re.compile(r"\bbachelor'?s?\b|\bundergraduate degree\b", _I),
         re.compile(r"\b(B\.S\.|B\.Sc\.?|BSc|B\.Tech|BTech|B\.E\.|B\.Eng|BEng|BCA|BBA|B\.A\.|B\.Com)(?![a-z])"),
         re.compile(r"\b(BS|BA|BE)\s+(in|of)\b"),
+        # "BS/MS", "BA/BS": an abbreviation followed by a slash and another degree.
+        re.compile(r"\b(BS|BA|BE|BSc)(?=\s*/\s*[BM])"),
     ),
     "Associate": (
         re.compile(r"\bassociate'?s?\s+(degree|of)\b", _I),
@@ -46,6 +51,26 @@ DEGREE_PATTERNS: dict[str, tuple[re.Pattern[str], ...]] = {
 }
 #: A bare "degree" in a job description is interpreted as a bachelor's degree.
 _GENERIC_DEGREE = re.compile(r"\b(degree|graduate)\b", _I)
+#: Explicit statements that no degree is needed.
+_NO_DEGREE = re.compile(
+    r"\b(no|without\s+an?|without)\s+(\w+\s+){0,2}degrees?\b"
+    r"|\bdegrees?\s+(is\s+|are\s+)?(not\s+(required|necessary|needed|mandatory|essential)|optional)\b"
+    r"|\bdegrees?\s+(\w+\s+){0,3}(is|are)\s+not\s+(required|necessary|needed|mandatory)\b",
+    _I)
+#: Explicit phrases showing a qualification is still being studied. Weak words
+#: such as "current" or "present" are deliberately absent: they only count as
+#: part of a date range ("2023 - Present"), see ``_degree_in_progress``.
+_PURSUING = re.compile(
+    r"\b(pursuing|expected|anticipated|in progress|currently (enrolled|pursuing|studying|attending)|"
+    r"enrolled in|candidate|to be completed)\b", _I)
+_YEAR = re.compile(r"\b(19|20)\d{2}\b")
+#: A line that continues a degree entry (institution name).
+_INSTITUTION = re.compile(r"\b(university|college|institute|school|academy|polytechnic|iit|nit)\b", _I)
+#: A line made only of dates, separators and status words ("2017 - 2021", "Expected 2027").
+_DATES_ONLY = re.compile(
+    r"^[\s(),|:\-–—]*((19|20)\d{2}|present|current|ongoing|now|expected|anticipated|to|"
+    r"jan\w*|feb\w*|mar\w*|apr\w*|may|jun\w*|jul\w*|aug\w*|sep\w*|oct\w*|nov\w*|dec\w*|"
+    r"spring|summer|fall|autumn|winter|[\s(),|:\-–—.])+$", _I)
 _RELATED_FIELD = re.compile(r"\b(related|relevant|equivalent|similar|quantitative|technical)\s+(field|discipline|area|subject)", _I)
 
 #: Field of study → pattern. ``stem`` marks fields accepted as "related".
@@ -78,6 +103,12 @@ class EducationResult:
     job_fields: list[str] = field(default_factory=list)
     required_level: str | None = None
     highest_level: str | None = None
+    #: Degrees the candidate is still studying for (not counted as completed).
+    pursuing_degrees: list[str] = field(default_factory=list)
+    #: Degrees the job lists as preferred / a plus (not required).
+    preferred_degrees: list[str] = field(default_factory=list)
+    #: True when the job explicitly says no degree is required.
+    no_degree_required: bool = False
     accepts_related_field: bool = False
     evidence: list[str] = field(default_factory=list)
     score: float = 0.0
@@ -98,9 +129,78 @@ def _fields_in(text: str) -> list[str]:
 class EducationExtractor:
     """Compare the candidate's education against the job's requirement."""
 
-    def __init__(self, policy: ScoringPolicy | None = None) -> None:
-        """Create the extractor with an optional scoring policy."""
+    def __init__(self, policy: ScoringPolicy | None = None, today: date | None = None) -> None:
+        """Create the extractor.
+
+        Args:
+            policy: Scoring policy.
+            today: Reference date for deciding whether a degree is still in
+                progress (injectable for testing).
+        """
         self.policy = policy or ScoringPolicy()
+        self.today = today or date.today()
+
+    def _degree_in_progress(self, text: str) -> bool | None:
+        """Status evidence in ``text``: True (in progress), False (completed) or None.
+
+        In order: an explicit marker ("pursuing", "expected", "currently
+        enrolled", ...) or a date range ending in "Present"/"Current" means in
+        progress; otherwise any year decides (a year after today means in
+        progress). Text with no marker and no year gives no evidence.
+        """
+        if _PURSUING.search(text):
+            return True
+        if any(m.group("present") for m in _RANGE_RE.finditer(text)):
+            return True
+        years = [int(m.group(0)) for m in _YEAR.finditer(text)]
+        if years:
+            return max(years) > self.today.year
+        return None
+
+    def _split_completed_pursuing(self, lines: list[str]) -> tuple[list[str], list[str]]:
+        """Classify each degree as completed or in progress.
+
+        A degree's status comes from its own line first. Only when that line
+        has no status evidence is the next line consulted, and only if it is a
+        continuation of the entry (an institution line or a dates-only line)
+        that holds no other degree. Unrelated lines ("Current GPA: 8.6",
+        "Teaching Assistant (2023 - Present)") never change the status. A
+        degree with no evidence at all is treated as completed.
+        """
+        completed: set[str] = set()
+        pursuing: set[str] = set()
+        for index, line in enumerate(lines):
+            degrees = _degrees_in(line)
+            if not degrees:
+                continue
+            status = self._degree_in_progress(line)
+            if status is None and index + 1 < len(lines):
+                following = lines[index + 1]
+                continues = _INSTITUTION.search(following) or _DATES_ONLY.match(following)
+                if continues and not _degrees_in(following):
+                    status = self._degree_in_progress(following)
+            (pursuing if status else completed).update(degrees)
+
+        def order(levels: set[str]) -> list[str]:
+            return sorted(levels, key=lambda lvl: DEGREE_LEVELS[lvl], reverse=True)
+
+        return order(completed), order(pursuing)
+
+    def _job_requirements(self, job_text: str) -> tuple[set[str], set[str], bool]:
+        """Return (required degrees, preferred degrees, explicit no-degree flag)."""
+        units = classify_units(job_text, lambda lo, hi: bool(_degrees_in(job_text[lo:hi])))
+        required: set[str] = set()
+        preferred: set[str] = set()
+        no_degree = False
+        for unit in units:
+            if _NO_DEGREE.search(unit.text):
+                no_degree = True
+                continue
+            degrees = set(_degrees_in(unit.text))
+            if not degrees and _GENERIC_DEGREE.search(unit.text):
+                degrees = {"Bachelor"}  # a bare "degree" is read as a bachelor's degree
+            (preferred if unit.preferred else required).update(degrees)
+        return required, preferred, no_degree
 
     @staticmethod
     def _resume_education_lines(resume_text: str) -> list[str]:
@@ -125,25 +225,38 @@ class EducationExtractor:
         """Extract education from both documents and score the match."""
         lines = self._resume_education_lines(resume_text)
         edu_text = "\n".join(lines)
+        completed, pursuing = self._split_completed_pursuing(lines)
+        required, preferred, no_degree = self._job_requirements(job_text)
         result = EducationResult(
-            resume_degrees=_degrees_in(edu_text),
+            resume_degrees=completed,
             resume_fields=_fields_in(edu_text),
             job_degrees=_degrees_in(job_text),
+            pursuing_degrees=pursuing,
+            no_degree_required=no_degree and not required,
             accepts_related_field=bool(_RELATED_FIELD.search(job_text)),
             evidence=[ln.strip() for ln in lines if _degrees_in(ln)][:5] or lines[:3],
         )
-        result.highest_level = result.resume_degrees[0] if result.resume_degrees else None
+        result.highest_level = completed[0] if completed else None
+        result.preferred_degrees = sorted(preferred - required, key=lambda lvl: DEGREE_LEVELS[lvl],
+                                          reverse=True)
 
-        if result.job_degrees:
-            # "Bachelor's or Master's" → the minimum acceptable level is required.
-            result.required_level = min(result.job_degrees, key=lambda lvl: DEGREE_LEVELS[lvl])
-        elif _GENERIC_DEGREE.search(job_text):
-            result.required_level = "Bachelor"
-            result.explanation.append("Job mentions a 'degree' without a level; treated as Bachelor.")
+        if required:
+            # "Bachelor's or Master's" / "BS/MS" → the minimum acceptable level is required.
+            result.required_level = min(required, key=lambda lvl: DEGREE_LEVELS[lvl])
+            if not set(_degrees_in(job_text)) & required:
+                result.explanation.append("Job mentions a 'degree' without a level; treated as Bachelor.")
+        if result.no_degree_required:
+            result.explanation.append("Job explicitly states that no degree is required.")
+        if result.preferred_degrees:
+            result.explanation.append(
+                f"Preferred (not required): {', '.join(result.preferred_degrees)} degree.")
+        if pursuing:
+            result.explanation.append(
+                f"{', '.join(pursuing)} degree in progress: not counted as completed.")
 
         # Only look for fields in sentences that talk about degrees.
         degree_sentences = [s for s in re.split(r"(?<=[.;\n])", job_text)
-                            if _degrees_in(s) or _GENERIC_DEGREE.search(s)]
+                            if (_degrees_in(s) or _GENERIC_DEGREE.search(s)) and not _NO_DEGREE.search(s)]
         result.job_fields = _fields_in(" ".join(degree_sentences))
         result.score = self._score(result)
         return result
@@ -201,17 +314,37 @@ class EducationExtractor:
 # --------------------------------------------------------------------------- #
 _MONTHS = {m: i for i, m in enumerate(
     ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"], start=1)}
+#: Season → (first month, last month). Winter spans the year boundary.
+_SEASONS = {"spring": (3, 5), "summer": (6, 8), "fall": (9, 11), "autumn": (9, 11), "winter": (12, 14)}
 _WORD_NUMBERS = {w: str(i) for i, w in enumerate(
     ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine",
      "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen"])}
 _WORD_NUMBER_RE = re.compile(r"\b(" + "|".join(_WORD_NUMBERS) + r")\b", _I)
 
-_DATE = r"(?:(?P<{p}m>[a-z]{{3,9}})\.?\s+|(?P<{p}n>\d{{1,2}})\s*[/.-]\s*)?(?P<{p}y>(?:19|20)\d{{2}})"
+_MONTH_RE = (r"jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|"
+             r"sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?")
+_SEASON_RE = r"spring|summer|fall|autumn|winter"
+#: A date, either year-first numeric ("2019-03", "2019/03"; tried first) or an
+#: optional month name / season / numeric month followed by a 4-digit or 'yy year.
+#: Year-first months are captured as any 1–2 digits so impossible months
+#: ("2019/13") can be rejected instead of being re-read as something else.
+_DATE = (r"(?:(?P<{p}iy>(?<!\d)(?:19|20)\d{{2}})[/-](?P<{p}im>\d{{1,2}})(?![\d/.-])"
+         r"|(?:(?:\b(?P<{p}m>" + _MONTH_RE + r")\.?|\b(?P<{p}s>" + _SEASON_RE + r"))\s*"
+         r"|(?P<{p}n>\d{{1,2}})\s*[/.-]\s*)?"
+         r"(?P<{p}y>(?<!\d)(?:19|20)\d{{2}}(?!\d)|['’]\d{{2}}(?!\d)))")
+_PRESENT = r"(?P<present>present|current|now|today|ongoing|till date|to date)\b"
 _RANGE_RE = re.compile(
-    _DATE.format(p="s") + r"\s*(?:-|–|—|to|until|till|through)\s*"
-    r"(?:" + _DATE.format(p="e") + r"|(?P<present>present|current|now|today|ongoing|till date|date))",
-    _I,
-)
+    _DATE.format(p="s") + r"\s*(?:-|–|—|to|until|till|through|thru)\s*"
+    r"(?:" + _DATE.format(p="e") + r"|" + _PRESENT + r")", _I)
+#: "2022-23" (academic/fiscal-year style). Dash separators only: "2021/22" is
+#: year-month notation. The two-digit end is further validated in
+#: ``_timeline_months`` (it must be ≥ 13, so it cannot be a month, and later
+#: than the start year).
+_SHORT_RANGE_RE = re.compile(r"(?<!\d)(?P<sy>(?:19|20)\d{2})\s*[-–]\s*(?P<ey2>\d{2})(?![\d/.-])")
+#: "Since 2020", "Since Mar 2021".
+_SINCE_RE = re.compile(r"\bsince\s+" + _DATE.format(p="s"), _I)
+#: A standalone season, e.g. "Summer 2022" (a short internship).
+_SEASON_ONLY_RE = re.compile(r"\b(?P<ss>" + _SEASON_RE + r")\s+(?P<sy>(?:19|20)\d{2}|['’]\d{2})(?!\d)", _I)
 _RESUME_YEARS_RE = re.compile(
     r"(\d{1,2}(?:\.\d)?)\s*\+?\s*(?:years?|yrs?)\s+(?:of\s+)?"
     r"(?:\w+\s+){0,3}?(?:experience|exp\b)", _I)
@@ -227,6 +360,8 @@ class ExperienceResult:
     resume_years: float = 0.0
     stated_years: float = 0.0
     timeline_years: float = 0.0
+    #: Exact number of documented months (timeline_years is rounded for display).
+    timeline_months: int = 0
     date_ranges: list[str] = field(default_factory=list)
     score: float = 0.0
     explanation: list[str] = field(default_factory=list)
@@ -264,38 +399,111 @@ class ExperienceExtractor:
         return max(values) if values else None
 
     # --------------------------------------------------------- resume side
-    def _month_index(self, month: str | None, number: str | None, year: str) -> tuple[int, bool]:
-        """Convert a parsed date into an absolute month index.
+    # Date policy (documented in README, tested in test_phase3_regressions):
+    #   * Every endpoint becomes a calendar month; durations count BOTH endpoint
+    #     months ("Jan 2019 - Jan 2021" = 25 months).
+    #   * A year-only endpoint has an unknown month, so it is mapped to the
+    #     middle of the year: start → July, end → June ("2019 - 2021" = 24).
+    #   * Seasons: start → first month, end → last month (Summer = Jun–Aug).
+    #   * "Present" = the current month. End dates after today are capped.
+    #   * Ranges starting in the future are ignored; single years ("2021") or
+    #     seasons without a year produce no experience.
+    def _year(self, token: str) -> int:
+        """Resolve a 4-digit or 'yy year (two-digit years never land in the future)."""
+        if token[0] in "'’":
+            yy = int(token[1:])
+            return 2000 + yy if 2000 + yy <= self.today.year else 1900 + yy
+        return int(token)
 
-        Returns:
-            ``(index, has_month)`` where ``has_month`` is False for year-only dates.
+    def _endpoint(self, match: re.Match[str], prefix: str, is_end: bool) -> int | None:
+        """Convert one parsed date endpoint into an absolute month index.
+
+        Returns ``None`` for an impossible month (e.g. ``2019/13``, ``13/2020``)
+        so the caller can reject the whole range instead of guessing.
         """
-        month_no = None
-        if month:
-            month_no = _MONTHS.get(month[:3].lower())
-        elif number and 1 <= int(number) <= 12:
-            month_no = int(number)
-        return int(year) * 12 + (month_no or 1) - 1, month_no is not None
+        def group(name: str) -> str | None:
+            key = f"{prefix}{name}"
+            return match.group(key) if key in match.re.groupindex else None
 
-    def _timeline_months(self, text: str) -> tuple[int, list[str]]:
-        """Total months covered by date ranges in ``text`` (overlaps merged)."""
+        if group("iy"):  # year-first numeric: 2019-03 / 2019/03
+            month = int(group("im") or 0)
+            return int(group("iy") or 0) * 12 + month - 1 if 1 <= month <= 12 else None
+        year = self._year(group("y") or "")
+        month_name, season, number = group("m"), group("s"), group("n")
+        if month_name:
+            month = _MONTHS[month_name[:3].lower()]
+        elif season:
+            first, last = _SEASONS[season.lower()]
+            month = last if is_end else first
+        elif number is not None:
+            if not 1 <= int(number) <= 12:
+                return None
+            month = int(number)
+        else:
+            month = 6 if is_end else 7  # year only → mid-year
+        return year * 12 + month - 1
+
+    def _timeline_months(self, text: str, open_forms: bool = True) -> tuple[int, list[str]]:
+        """Total months covered by dated roles in ``text`` (overlaps merged).
+
+        Args:
+            text: Text whose date ranges represent employment.
+            open_forms: Also count "Since 2020" and standalone seasons
+                ("Summer 2022"). These forms are only reliable inside a
+                recognised Experience section, where they cannot be a summary
+                remark ("coding since 2010") or an academic honour
+                ("Dean's list, Fall 2019").
+        """
+        now = self.today.year * 12 + self.today.month - 1
+        raw: list[tuple[int, int, bool, str, tuple[int, int]]] = []
+        for match in _RANGE_RE.finditer(text):
+            start = self._endpoint(match, "s", is_end=False)
+            end = now if match.group("present") else self._endpoint(match, "e", is_end=True)
+            if start is None or end is None:
+                continue  # impossible month: reject rather than guess
+            year_only = not any(match.group(g) for g in
+                                ("sm", "ss", "sn", "siy", "em", "es", "en", "eiy"))
+            raw.append((start, end, year_only, match.group(0).strip(), match.span()))
+        for match in _SHORT_RANGE_RE.finditer(text):
+            start_year, end_two = int(match.group("sy")), int(match.group("ey2"))
+            # "2021-05" is a year-month date and "2010-11" may be one too, so the
+            # two-digit end must be impossible as a month (≥ 13) and later than
+            # the start year's last two digits.
+            if end_two < 13 or end_two <= start_year % 100:
+                continue
+            end_year = start_year // 100 * 100 + end_two
+            raw.append((start_year * 12 + 6, end_year * 12 + 5, True, match.group(0), match.span()))
+        if not open_forms:
+            return self._merge(raw, now)
+        for match in _SINCE_RE.finditer(text):
+            start = self._endpoint(match, "s", is_end=False)
+            if start is not None:
+                raw.append((start, now, False, match.group(0).strip(), match.span()))
+        for match in _SEASON_ONLY_RE.finditer(text):
+            first, last = _SEASONS[match.group("ss").lower()]
+            year = self._year(match.group("sy"))
+            raw.append((year * 12 + first - 1, year * 12 + last - 1, False, match.group(0), match.span()))
+        return self._merge(raw, now)
+
+    @staticmethod
+    def _merge(raw: list[tuple[int, int, bool, str, tuple[int, int]]], now: int) -> tuple[int, list[str]]:
+        """Validate candidate intervals and merge overlaps into a month total."""
         intervals: list[tuple[int, int]] = []
         labels: list[str] = []
-        now = self.today.year * 12 + self.today.month - 1
-        for match in _RANGE_RE.finditer(text):
-            if match.group("sm") and match.group("sm")[:3].lower() not in _MONTHS:
-                continue  # e.g. "Since 2019" – not a month name
-            start, _ = self._month_index(match.group("sm"), match.group("sn"), match.group("sy"))
-            if match.group("present"):
-                end, inclusive = now, True
-            else:
-                if match.group("em") and match.group("em")[:3].lower() not in _MONTHS:
+        taken: list[tuple[int, int]] = []
+        for start, end, year_only, label, span in raw:
+            if any(s < span[1] and span[0] < e for s, e in taken):
+                continue  # e.g. "Summer 2022" already inside "Summer 2021 - Summer 2022"
+            if start > now:
+                continue  # future roles are ignored
+            end = min(end, now)
+            if end < start:
+                if not year_only:
                     continue
-                end, inclusive = self._month_index(match.group("em"), match.group("en"), match.group("ey"))
-            end = min(end + (1 if inclusive else 0), now + 1)
-            if end > start:
-                intervals.append((start, end))
-                labels.append(match.group(0).strip())
+                end = start  # "2021 - 2021": count one month rather than inventing more
+            taken.append(span)
+            intervals.append((start, end + 1))  # half-open
+            labels.append(label)
 
         total, cursor_end = 0, -1
         for start, end in sorted(intervals):
@@ -307,9 +515,18 @@ class ExperienceExtractor:
 
     def _experience_text(self, resume_text: str) -> str:
         """Text in which date ranges represent employment."""
+        return self._experience_scope(resume_text)[0]
+
+    def _experience_scope(self, resume_text: str) -> tuple[str, bool]:
+        """Return (employment text, whether it is a recognised Experience section)."""
         sections = split_sections(resume_text)
         if sections.get("experience"):
-            return sections["experience"]
+            return sections["experience"], True
+        return self._fallback_experience_text(sections), False
+
+    @staticmethod
+    def _fallback_experience_text(sections: dict[str, str]) -> str:
+        """Whole document minus education/project-like sections and degree lines."""
         excluded = {"education", "projects", "certifications", "achievements", "publications"}
         body = "\n".join(text for name, text in sections.items() if name not in excluded)
         return "\n".join(ln for ln in body.splitlines() if not _degrees_in(ln))
@@ -318,26 +535,40 @@ class ExperienceExtractor:
         """Extract experience from both documents and score the match."""
         stated = [float(m.group(1)) for m in _RESUME_YEARS_RE.finditer(resume_text)]
         stated = [v for v in stated if v <= self.max_years]
-        months, ranges = self._timeline_months(self._experience_text(resume_text))
+        scope_text, in_section = self._experience_scope(resume_text)
+        months, ranges = self._timeline_months(scope_text, open_forms=in_section)
         result = ExperienceResult(
             required_years=self.required_years(job_text),
             stated_years=max(stated, default=0.0),
             timeline_years=round(months / 12, 1),
+            timeline_months=months,
             date_ranges=ranges,
         )
-        result.resume_years = max(result.stated_years, result.timeline_years)
+        # The dated timeline is authoritative; a stated figure is used only when
+        # no role carries dates (and is then labelled as unverified).
+        result.resume_years = result.timeline_years if ranges else result.stated_years
         result.score = self._score(result)
         return result
 
+    #: Difference (years) between stated and documented experience worth reporting.
+    discrepancy_note_years: float = 1.0
+
     def _score(self, r: ExperienceResult) -> float:
         """Ratio of candidate years to required years, capped at 1."""
-        source = []
-        if r.timeline_years:
-            source.append(f"{r.timeline_years:g} yrs from {len(r.date_ranges)} dated role(s)")
-        if r.stated_years:
-            source.append(f"{r.stated_years:g} yrs stated explicitly")
-        evidence = "; ".join(source) or "no dated roles or stated years found"
-        r.explanation.append(f"Resume experience: {r.resume_years:g} years ({evidence}).")
+        if r.date_ranges:
+            r.explanation.append(
+                f"Resume experience: {r.resume_years:g} years documented by "
+                f"{len(r.date_ranges)} dated role(s).")
+            if r.stated_years and abs(r.stated_years - r.timeline_years) >= self.discrepancy_note_years:
+                r.explanation.append(
+                    f"Discrepancy: the resume states {r.stated_years:g} years, but dated roles "
+                    f"document {r.timeline_years:g}; the documented timeline is used.")
+        elif r.stated_years:
+            r.explanation.append(
+                f"Resume experience: {r.resume_years:g} years as stated in the text "
+                "(unverified: no dated roles found).")
+        else:
+            r.explanation.append("Resume experience: 0 years (no dated roles or stated years found).")
 
         if r.required_years is None:
             if r.resume_years > 0:

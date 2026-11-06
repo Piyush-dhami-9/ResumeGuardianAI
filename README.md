@@ -41,7 +41,7 @@ no OpenAI, no data leaves your computer.
 | **NLP preprocessing** | Lowercasing → tech-term protection (`C++`, `Node.js`, `CI/CD`) → spaCy tokenization → punctuation removal → NLTK + domain stopwords → context-aware spaCy lemmatization → whitespace normalisation. Graceful fallbacks if models are missing. |
 | **Feature engineering** | TF-IDF (`scikit-learn`) fitted on the resume + job description. |
 | **Similarity engine** | Cosine similarity, returned raw (0–1) and as a percentage. |
-| **Skill extraction** | 195-skill CSV database with aliases (`k8s` → Kubernetes) across 16 categories. Detects **matched**, **missing** (required vs. preferred) and **additional** skills. |
+| **Skill extraction** | 195-skill CSV database with aliases (`k8s` → Kubernetes) across 16 categories. Names that are also English words (Go, Swift, React, Flask, C …) need technical context, so "Go to market" or "react to feedback" are ignored. Detects **matched**, **missing** (required vs. preferred) and **additional** skills. |
 | **Education & experience** | Degree level + field of study; years of experience from explicit statements *and* merged employment date ranges. |
 | **Explainable ATS score** | 45 % similarity · 30 % skills · 15 % education · 10 % experience, each with human-readable evidence. |
 | **Recommendations** | Rule-based, prioritised (High/Medium/Low), each with the *trigger* that fired it. |
@@ -174,8 +174,36 @@ ATS = 100 × (0.45·S + 0.30·K + 0.15·E + 0.10·X)
 | --- | --- | --- |
 | **S** | Document similarity | Cosine similarity of the TF-IDF vectors of the preprocessed resume and job description. |
 | **K** | Skill match | Importance-weighted coverage: `Σ weight(matched) / Σ weight(job skills)`. Skills under a *Preferred / Nice to have* heading (or on a line saying "a plus", "bonus", …) weigh 0.5; all others weigh 1.0. |
-| **E** | Education match | `0.8 × level + 0.2 × field`. *Level* = 1 if the highest degree ≥ the minimum required degree, else the ratio of ordinal levels (High School 1 … Doctorate 6). *Field* = 1 on an exact field match, 0.75 if the job accepts a "related field" and the candidate has a STEM field, else 0. |
-| **X** | Experience match | `min(1, candidate years / required years)`. Candidate years = max(explicit "N years of experience", total months covered by **merged** date ranges in the Experience section). Required years = largest minimum stated in an experience sentence ("3-5 years" → 3). |
+| **E** | Education match | `0.8 × level + 0.2 × field`. *Level* = 1 if the highest **completed** degree ≥ the minimum **required** degree, else the ratio of ordinal levels (High School 1 … Doctorate 6). Degrees in progress ("pursuing", "expected 2027") and degrees the job only *prefers* are reported but not scored; "No degree required" counts as no requirement. *Field* = 1 on an exact field match, 0.75 if the job accepts a "related field" and the candidate has a STEM field, else 0. |
+| **X** | Experience match | `min(1, candidate years / required years)`. Candidate years = total months covered by **merged** dated roles in the Experience section (see the date policy below). A stated "N years of experience" is used only when no role has dates, and is labelled unverified; if it disagrees with the timeline, the explanation reports the discrepancy. Required years = largest minimum stated in an experience sentence ("3-5 years" → 3). |
+
+**Required vs. preferred.** Every skill or degree mention is classified by its own
+sentence: a sentence saying "preferred / nice to have / a plus / bonus" is preferred, one
+saying "required / must" is required, otherwise it inherits the current section. Any new
+heading, with or without a colon, ends a "Preferred" section.
+
+**Experience date policy.** Durations count both endpoint months (`Jan 2019 – Jan 2021`
+= 25 months). A year-only endpoint is mapped to mid-year (start → July, end → June), so
+`2019 – 2021` = 24 months.
+
+| Form | Example | Notes |
+| --- | --- | --- |
+| Month name + year | `Jan 2020 – Jun 2021`, `Sept 2020 – Present` | |
+| Month-first numeric | `03/2019 – 06/2021`, `01.2020 – 06.2021` | |
+| Year-first numeric (ISO) | `2019-03 – 2021-06`, `2019/03 – 2021/06` | |
+| Two-digit year | `Jan '20 – Mar '22` | `'yy` never resolves to a future year |
+| Year only | `2019 – 2021`, `2024 – Present` | mid-year rule above |
+| Short year range | `2022-23`, `FY2020–21` | dash only; the end must be 13–99 and later than the start |
+| Seasons | `Summer 2022`, `Fall 2021 – Spring 2022` | standalone seasons: Experience section only |
+| Open-ended | `Since 2020`, `Since Mar 2021` | Experience section only |
+
+Conservative rules (no invented experience):
+- A single date (`2021`, `2021-05`, `2024/01`) is not a range and adds nothing.
+- `2010-11` could mean November 2010 or 2010–2011, so short ranges whose end could be a month (01–12) are ignored. `2021/22` is also ignored, because `/` marks year-month notation.
+- A range with an impossible month (`2019/13`, `13/2020`, `2019-00`) is rejected.
+- Ranges starting in the future are ignored, and end dates are capped at the current month.
+- Overlapping roles are merged.
+- `Since …` and standalone seasons count only inside a recognised Experience section (`Experience`, `Work`, `Work Experience`, `Employment`, …), so "coding since 2010" in a summary or "Dean's list, Fall 2019" adds nothing. Without such a heading, only explicit start–end ranges outside the Education/Projects sections are counted.
 
 When the job is silent on education or experience, a documented **policy** value is used
 (`ScoringPolicy` in `src/config.py`) and stated in the explanation. Scores are never hardcoded:
@@ -236,6 +264,8 @@ ResumeGuardian-AI/
 │   │   ├── similarity.py       # SimilarityEngine
 │   │   ├── extractor.py        # SkillDatabase / SkillExtractor
 │   │   ├── profile_extractor.py# EducationExtractor / ExperienceExtractor
+│   │   ├── disambiguation.py   # context rules for ambiguous skill names
+│   │   ├── job_context.py      # required vs. preferred sentence classifier
 │   │   └── sections.py         # resume section detection
 │   ├── scoring/
 │   │   ├── ats_score.py        # ATSScorer
@@ -317,7 +347,9 @@ when Tesseract is installed.
 
 ## Limitations & future work
 
-* Skill extraction is dictionary-based: skills not in the CSV are not detected.
+* Skill extraction is dictionary-based: skills not in the CSV are not detected. Context
+  rules for ambiguous names are heuristics: an ambiguous word in a technical sentence
+  can still be misread, and a genuine mention with no technical context can be missed.
 * TF-IDF captures lexical, not semantic, similarity ("ML" ≠ "statistical learning"). A local
   sentence-embedding model (e.g. `sentence-transformers`) could be added as an extra component.
 * Multi-column PDF layouts can interleave text; section detection relies on standard headings.

@@ -59,8 +59,10 @@ _Generated {datetime.now():%Y-%m-%d %H:%M}_ · Resume: `{result.resume.source_na
 - **Additional ({len(result.skills.additional)}):** {', '.join(result.skills.additional) or 'none'}
 
 ## Education
-- Highest degree found: {edu.highest_level or 'not detected'} ({', '.join(edu.resume_fields) or 'field not detected'})
-- Required: {edu.required_level or 'not stated'} ({', '.join(edu.job_fields) or 'any field'})
+- Highest completed degree: {edu.highest_level or 'not detected'} ({', '.join(edu.resume_fields) or 'field not detected'})
+- In progress: {', '.join(edu.pursuing_degrees) or 'none'}
+- Required: {edu.required_level or ('no degree required' if edu.no_degree_required else 'not stated')} ({', '.join(edu.job_fields) or 'any field'})
+- Preferred: {', '.join(edu.preferred_degrees) or 'none'}
 
 ## Experience
 - Estimated experience: {exp.resume_years:g} years · Required: {required_years}

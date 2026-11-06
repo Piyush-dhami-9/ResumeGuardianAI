@@ -309,8 +309,11 @@ def render_profile(result: AnalysisResult) -> None:
         with st.container(border=True):
             st.markdown(key_values([
                 ("Highest degree", edu.highest_level or "Not detected"),
+                ("In progress", ", ".join(edu.pursuing_degrees) or "None"),
                 ("Field of study", ", ".join(edu.resume_fields) or "Not detected"),
-                ("Job requires", edu.required_level or "Not stated"),
+                ("Job requires", edu.required_level
+                 or ("No degree required" if edu.no_degree_required else "Not stated")),
+                ("Job prefers", ", ".join(edu.preferred_degrees) or "None"),
                 ("Job fields", (", ".join(edu.job_fields) or "Any")
                  + (" (related accepted)" if edu.accepts_related_field else "")),
                 ("Match", f"{edu.score:.0%}"),

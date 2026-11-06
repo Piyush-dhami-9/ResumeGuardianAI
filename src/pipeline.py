@@ -75,12 +75,17 @@ class AnalysisResult:
             "education": {
                 "highest_level": self.education.highest_level,
                 "required_level": self.education.required_level,
+                "pursuing_degrees": self.education.pursuing_degrees,
+                "preferred_degrees": self.education.preferred_degrees,
+                "no_degree_required": self.education.no_degree_required,
                 "resume_fields": self.education.resume_fields,
                 "job_fields": self.education.job_fields,
                 "score": self.education.score,
             },
             "experience": {
                 "resume_years": self.experience.resume_years,
+                "stated_years": self.experience.stated_years,
+                "timeline_months": self.experience.timeline_months,
                 "required_years": self.experience.required_years,
                 "date_ranges": self.experience.date_ranges,
                 "score": self.experience.score,

@@ -250,7 +250,9 @@ class RecommendationEngine:
                 detail=f"The job requires a {education.required_level} degree. List your degree, "
                        "major, institution and graduation year under an 'Education' heading.",
                 priority=Priority.HIGH, area="Education",
-                trigger="No degree was detected in the resume.")]
+                trigger=(f"Only an in-progress {', '.join(education.pursuing_degrees)} degree was "
+                         "detected (not yet completed)." if education.pursuing_degrees
+                         else "No degree was detected in the resume."))]
         if DEGREE_LEVELS[education.highest_level] < DEGREE_LEVELS[education.required_level]:
             return [Recommendation(
                 title="Offset the degree-level gap",

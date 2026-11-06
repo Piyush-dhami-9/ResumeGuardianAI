@@ -10,25 +10,14 @@ from functools import lru_cache
 from pathlib import Path
 
 from src.config import SKILLS_DB_PATH, ScoringPolicy
+from src.nlp.disambiguation import DocumentContext, has_technical_context, negative_rule_fires
+from src.nlp.job_context import classify_units, looks_like_heading, unit_at
 from src.utils.exceptions import ResumeGuardianError
 from src.utils.logger import get_logger
 
 logger = get_logger(__name__)
 
 _REQUIRED_COLUMNS = {"skill", "category"}
-
-#: Phrases that mark a job-description line / section as optional.
-_PREFERRED_MARKERS = re.compile(
-    r"\b(preferred|nice[\s-]to[\s-]have|bonus|a plus|is a plus|desirable|"
-    r"good to have|optional|advantageous|not required)\b",
-    re.IGNORECASE,
-)
-_REQUIRED_MARKERS = re.compile(
-    r"\b(required|requirements|must[\s-]have|minimum qualifications|"
-    r"basic qualifications|what you need|you have|essential)\b",
-    re.IGNORECASE,
-)
-
 
 @dataclass(frozen=True)
 class Skill:
@@ -37,15 +26,30 @@ class Skill:
     name: str
     category: str
     patterns: tuple[re.Pattern[str], ...]
+    #: Patterns for terms that are also ordinary words (see ``disambiguation``).
+    ambiguous_patterns: tuple[re.Pattern[str], ...] = ()
 
-    def count_in(self, text: str) -> int:
-        """Number of non-overlapping mentions of this skill in ``text``."""
-        spans: set[tuple[int, int]] = set()
-        for pattern in self.patterns:
+    @staticmethod
+    def _spans(text: str, patterns: tuple[re.Pattern[str], ...]) -> list[tuple[int, int]]:
+        """Non-overlapping match spans of ``patterns`` in ``text``."""
+        spans: list[tuple[int, int]] = []
+        for pattern in patterns:
             for match in pattern.finditer(text):
                 if not any(s <= match.start() < e for s, e in spans):
-                    spans.add(match.span())
-        return len(spans)
+                    spans.append(match.span())
+        return sorted(spans)
+
+    def unambiguous_spans(self, text: str) -> list[tuple[int, int]]:
+        """Spans of terms that always denote this skill."""
+        return self._spans(text, self.patterns)
+
+    def ambiguous_spans(self, text: str) -> list[tuple[int, int]]:
+        """Spans of terms that need context before they count."""
+        return self._spans(text, self.ambiguous_patterns)
+
+    def count_in(self, text: str) -> int:
+        """Number of unambiguous mentions (context-free; see SkillExtractor.extract)."""
+        return len(self.unambiguous_spans(text))
 
 
 @dataclass(frozen=True)
@@ -113,9 +117,11 @@ def _term_pattern(term: str, case_sensitive: bool) -> re.Pattern[str]:
     """
     body = r"[\s\-]+".join(re.escape(part) for part in re.split(r"[\s\-]+", term.strip()))
     if case_sensitive:
-        # Stricter boundaries for ambiguous short names ("R&D", "C-level", "R. Smith").
-        return re.compile(rf"(?<![\w+#@.&/\-]){body}(?![\w+#&\-]|\.)")
-    return re.compile(rf"(?<![\w+#@]){body}(?![\w+#]|\.[a-z0-9])", re.IGNORECASE)
+        # Stricter boundaries for short names ("R&D", "C-level", "C-suite"). A
+        # trailing "." is allowed (end of sentence) unless a word follows it.
+        return re.compile(rf"(?<![\w+#@.&/\-]){body}(?![\w+#&\-]|\.\w)")
+    # A preceding "." blocks matches inside names such as "node.js" (alias "js").
+    return re.compile(rf"(?<![\w+#@.]){body}(?![\w+#]|\.[a-z0-9])", re.IGNORECASE)
 
 
 class SkillDatabase:
@@ -151,10 +157,16 @@ class SkillDatabase:
                     continue
                 case_sensitive = (row.get("case_sensitive") or "").strip().lower() in {"yes", "true", "1"}
                 aliases = [a.strip() for a in (row.get("aliases") or "").split("|") if a.strip()]
-                patterns = [_term_pattern(name, case_sensitive)]
+                ambiguous = {a.strip().lower() for a in (row.get("ambiguous_terms") or "").split("|")
+                             if a.strip()}
+                patterns: list[re.Pattern[str]] = []
+                ambiguous_patterns: list[re.Pattern[str]] = []
                 # Aliases of case-sensitive skills are long enough to match case-insensitively.
-                patterns += [_term_pattern(alias, False) for alias in aliases]
-                skills[name.lower()] = Skill(name, (row.get("category") or "Other").strip(), tuple(patterns))
+                for term, sensitive in [(name, case_sensitive)] + [(a, False) for a in aliases]:
+                    target = ambiguous_patterns if term.lower() in ambiguous else patterns
+                    target.append(_term_pattern(term, sensitive))
+                skills[name.lower()] = Skill(name, (row.get("category") or "Other").strip(),
+                                             tuple(patterns), tuple(ambiguous_patterns))
         return tuple(skills.values())
 
     @property
@@ -190,38 +202,55 @@ class SkillExtractor:
             self.database = load_skill_database(str(database or SKILLS_DB_PATH))
         self.policy = policy or ScoringPolicy()
 
+    def find_spans(self, text: str) -> dict[str, list[tuple[int, int]]]:
+        """Return ``{skill_name: [match spans]}`` for every skill found in ``text``.
+
+        Unambiguous terms are matched first; ambiguous terms (e.g. "Go",
+        "Swift", "containers") are then kept only if no negative rule fires and
+        they appear in a technical context (see :mod:`src.nlp.disambiguation`).
+        """
+        found: dict[str, list[tuple[int, int]]] = {}
+        for skill in self.database.skills:
+            spans = skill.unambiguous_spans(text)
+            if spans:
+                found[skill.name] = spans
+        anchors = [span for spans in found.values() for span in spans]
+        context: DocumentContext | None = None
+        for skill in self.database.skills:
+            if not skill.ambiguous_patterns:
+                continue
+            for start, end in skill.ambiguous_spans(text):
+                if any(s <= start < e for s, e in found.get(skill.name, [])):
+                    continue
+                if negative_rule_fires(skill.name, text, start, end):
+                    continue
+                context = context or DocumentContext(text)
+                if has_technical_context(context, start, end, anchors):
+                    found.setdefault(skill.name, []).append((start, end))
+        return found
+
     def extract(self, text: str) -> Counter[str]:
         """Return ``Counter({skill_name: mention_count})`` for ``text``."""
-        counts: Counter[str] = Counter()
-        for skill in self.database.skills:
-            hits = skill.count_in(text)
-            if hits:
-                counts[skill.name] = hits
-        return counts
+        return Counter({name: len(spans) for name, spans in self.find_spans(text).items()})
 
     def extract_job_skills(self, job_text: str) -> dict[str, JobSkill]:
         """Extract job skills and classify each as required or preferred.
 
-        A skill is *preferred* only if every line mentioning it sits under a
-        "preferred / nice to have" heading or contains such a phrase; any
-        required mention wins.
+        Every mention is classified by its own sentence (see
+        :mod:`src.nlp.job_context`). A skill is *preferred* only if every
+        mention is preferred; any required mention wins.
         """
         skills = {s.name: s for s in self.database.skills}
+        spans = self.find_spans(job_text)
+        all_spans = [span for found in spans.values() for span in found]
+        units = classify_units(
+            job_text, lambda lo, hi: any(lo <= s and e <= hi for s, e in all_spans))
         required: dict[str, bool] = {}
-        in_preferred_block = False
-        for line in job_text.splitlines():
-            stripped = line.strip()
-            if not stripped:
-                continue
-            is_heading = self._looks_like_heading(stripped)
-            if is_heading and _PREFERRED_MARKERS.search(stripped):
-                in_preferred_block = True
-            elif is_heading and (_REQUIRED_MARKERS.search(stripped) or stripped.endswith(":")):
-                in_preferred_block = False
-            line_preferred = in_preferred_block or bool(_PREFERRED_MARKERS.search(stripped))
-            for name, count in self.extract(stripped).items():
-                if count:
-                    required[name] = required.get(name, False) or not line_preferred
+        for name, found in spans.items():
+            for start, _ in found:
+                unit = unit_at(units, start)
+                is_required = unit is None or not unit.preferred
+                required[name] = required.get(name, False) or is_required
         return {
             name: JobSkill(
                 name=name,
@@ -234,10 +263,8 @@ class SkillExtractor:
 
     @staticmethod
     def _looks_like_heading(line: str) -> bool:
-        """Heuristic: short, non-bullet line ending in ':' or without sentence punctuation."""
-        if line.startswith(("-", "*", "•")) or len(line.split()) > 6:
-            return False
-        return line.endswith(":") or line.isupper() or not re.search(r"[.,;]", line)
+        """Backward-compatible wrapper around :func:`job_context.looks_like_heading`."""
+        return looks_like_heading(line, has_content=False)
 
     def analyze(self, resume_text: str, job_text: str) -> SkillAnalysis:
         """Compare resume skills with job skills.

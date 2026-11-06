@@ -122,7 +122,7 @@ def load_spacy_pipeline():  # -> spacy.language.Language | None
 
 
 @lru_cache(maxsize=1)
-def _load_wordnet_lemmatizer() -> Callable[[str], str] | None:
+def _load_wordnet_lemmatizer() -> Callable[..., str] | None:
     """Return NLTK's WordNet lemmatize function, or ``None`` if unavailable."""
     try:
         from nltk.stem import WordNetLemmatizer
@@ -221,6 +221,36 @@ class TextPreprocessor:
         wordnet = _load_wordnet_lemmatizer() if self.lemmatize else None
         return [(tok, wordnet(tok) if wordnet else tok) for tok in tokens]
 
+    @staticmethod
+    def consistent_lemma(token: str, contextual_lemma: str) -> str:
+        """Make inflected forms normalise identically regardless of context.
+
+        spaCy's lemma depends on the part-of-speech tag, which is unreliable in
+        resume fragments ("ML models; studied statistics" can be tagged as
+        proper nouns, and "Python analyses" as a verb). For the two most common
+        inflections the WordNet form is used instead, so the result no longer
+        depends on the surrounding words:
+
+        * plural ``-s`` words → WordNet noun lemma (``analyses`` → ``analysis``)
+        * past-tense ``-ed`` words → WordNet verb lemma (``studied`` → ``study``)
+
+        Anything else (and every protected identifier, handled by the caller)
+        keeps the contextual lemma. If WordNet is unavailable, the contextual
+        lemma is returned unchanged.
+        """
+        wordnet = _load_wordnet_lemmatizer()
+        if wordnet is None or len(token) <= 3 or not token.isalpha():
+            return contextual_lemma
+        if token.endswith("s") and not token.endswith("ss"):
+            noun = wordnet(token, "n")
+            if noun != token:
+                return noun
+        elif token.endswith("ed"):
+            verb = wordnet(token, "v")
+            if verb != token:
+                return verb
+        return contextual_lemma
+
     # --------------------------------------------------------------- pipeline
     def tokens(self, text: str) -> list[str]:
         """Run the full pipeline and return the final token list."""
@@ -233,7 +263,7 @@ class TextPreprocessor:
             if token is None or (self.remove_stopwords and token in self._stopwords):
                 continue
             if self.lemmatize and token not in self.protected_terms:
-                token = self.clean_token(lemma) or token
+                token = self.consistent_lemma(token, self.clean_token(lemma) or token)
                 # Lemmas such as "be" or "have" can re-introduce stopwords.
                 if self.remove_stopwords and token in self._stopwords:
                     continue

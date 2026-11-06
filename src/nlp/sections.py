@@ -9,7 +9,7 @@ from typing import Mapping
 SECTION_HEADINGS: Mapping[str, tuple[str, ...]] = {
     "summary": ("summary", "professional summary", "profile", "objective",
                 "career objective", "about me", "professional profile"),
-    "experience": ("experience", "work experience", "professional experience",
+    "experience": ("experience", "work", "work experience", "professional experience",
                    "employment", "employment history", "work history",
                    "internships", "internship", "career history", "relevant experience"),
     "education": ("education", "academic background", "academics",
