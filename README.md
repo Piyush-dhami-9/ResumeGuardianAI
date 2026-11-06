@@ -5,7 +5,9 @@
 ResumeGuardian AI compares a candidate's resume with a job description and produces an
 ATS score, a component-by-component explanation of that score, a skill-gap analysis, and
 prioritised, rule-based recommendations. Everything runs on your machine: no paid APIs,
-no OpenAI, no data leaves your computer.
+no OpenAI, and documents are never sent anywhere. The app loads no external fonts or
+scripts (verified: a full browser session makes no requests beyond `localhost`, with
+Streamlit usage statistics disabled in `.streamlit/config.toml`).
 
 ![Python](https://img.shields.io/badge/python-3.10%2B-blue)
 ![Streamlit](https://img.shields.io/badge/UI-Streamlit-ff4b4b)
@@ -343,6 +345,38 @@ when Tesseract is installed.
 * **New file formats:** subclass `BaseReader`, implement `_extract_text`, and pass it to `DocumentParser(readers=[...])`.
 * **Logging:** `RESUMEGUARDIAN_LOG_LEVEL=DEBUG streamlit run app.py`.
 
+### Security and resource limits
+
+All limits live in `SecurityLimits` (`src/config.py`) and can be overridden per parser,
+e.g. `DocumentParser(limits=SecurityLimits(max_pdf_pages=10))`.
+
+| Limit | Default | Behaviour |
+| --- | --- | --- |
+| `max_upload_bytes` | 10 MB | Matches `server.maxUploadSize` in `.streamlit/config.toml`; file objects are read with a bound |
+| `max_pdf_pages` | 30 | Larger PDFs are rejected before any page is processed |
+| `max_ocr_pages` | 15 | Rejected before OCR starts if more pages lack a text layer |
+| `ocr_dpi` / `min_ocr_dpi` | 200 / 72 | Pages are rendered at 200 DPI, or lower if needed to fit the pixel budget; below 72 DPI the page is rejected |
+| `max_render_pixels` | 12 MP per page | Also caps OCR upscaling of rendered pages |
+| `max_ocr_total_pixels` | 60 MP per document | Total OCR rendering budget, checked before OCR starts |
+| `max_image_pixels` / `max_image_side` | 50 MP / 12,000 px | Checked from the image header before pixels are decoded |
+| `max_ocr_upscale` | 4× | Small images are never upscaled beyond this or the pixel limit |
+| `ocr_timeout_seconds` | 60 | Per Tesseract call |
+
+Other safeguards:
+
+* **Uploads are parsed from memory.** Filesystem paths are accepted only inside
+  `TRUSTED_DOCUMENT_ROOTS` (the bundled `data/` directory). Paths are resolved first, so
+  `..` traversal and symlinks that point outside are rejected. Low-level readers never
+  open paths.
+* **Binary files renamed `.txt` are rejected.** Detection uses null bytes and the
+  control-character ratio; UTF-16 files with a byte-order mark are still accepted.
+* **Safe errors.** Every error has a curated `user_message`. The UI never shows raw
+  library messages or stack traces, and a failed upload clears any previous analysis.
+* **Privacy-conscious logs.** Filenames are replaced by a keyed, per-process identifier
+  (`doc=4ca48de824e4`), and document text is never logged. Failures are logged as an
+  exception type and code location without the exception message, which could quote the
+  document.
+
 ---
 
 ## Limitations & future work
@@ -354,6 +388,8 @@ when Tesseract is installed.
   sentence-embedding model (e.g. `sentence-transformers`) could be added as an extra component.
 * Multi-column PDF layouts can interleave text; section detection relies on standard headings.
 * Scores are heuristic guidance for candidates, **not** a hiring decision tool.
+* The app has no authentication and is meant to run locally for one user. Do not expose it
+  on a network without adding access control.
 
 ---
 

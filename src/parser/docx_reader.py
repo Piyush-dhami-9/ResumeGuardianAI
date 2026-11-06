@@ -17,6 +17,8 @@ class DocxReader(BaseReader):
     """
 
     extensions = (".docx",)
+    user_error_message = ("The uploaded Word document could not be read. "
+                          "Please check that it is a valid .docx file.")
 
     def _extract_text(self, data: bytes) -> str:
         """Return the text of every paragraph and table cell."""

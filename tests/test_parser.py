@@ -98,7 +98,9 @@ def test_docx_reader_round_trip(parser: DocumentParser, tmp_path: Path) -> None:
     document.add_paragraph("Python developer with Docker experience")
     path = tmp_path / "cv.docx"
     document.save(path)
-    assert parser.parse(path).text == "Python developer with Docker experience"
+    # Phase 4: paths are only read from approved roots; tmp_path is a test-fixture root.
+    fixture_parser = DocumentParser(allowed_roots=(tmp_path,))
+    assert fixture_parser.parse(path).text == "Python developer with Docker experience"
 
 
 def test_image_preprocessing_upscales_and_grayscales() -> None:

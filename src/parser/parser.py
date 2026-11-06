@@ -5,18 +5,26 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 
-from src.config import MAX_FILE_SIZE_BYTES, SUPPORTED_JOB_EXTENSIONS
+from src.config import (
+    DEFAULT_LIMITS,
+    SUPPORTED_JOB_EXTENSIONS,
+    TRUSTED_DOCUMENT_ROOTS,
+    SecurityLimits,
+)
 from src.parser.base_reader import BaseReader, DocumentSource
 from src.parser.docx_reader import DocxReader
 from src.parser.image_reader import ImageReader
 from src.parser.pdf_reader import PdfReader
 from src.parser.txt_reader import TxtReader
 from src.utils.exceptions import (
+    DocumentLimitError,
     DocumentParsingError,
     EmptyDocumentError,
+    UnsafePathError,
     UnsupportedFileTypeError,
 )
 from src.utils.logger import get_logger
+from src.utils.privacy import document_id
 from src.utils.text_utils import clean_extracted_text, word_count
 
 logger = get_logger(__name__)
@@ -63,15 +71,24 @@ class DocumentParser:
         self,
         readers: list[BaseReader] | None = None,
         allowed_extensions: tuple[str, ...] | None = None,
+        limits: SecurityLimits | None = None,
+        allowed_roots: tuple[Path, ...] | None = None,
     ) -> None:
         """Build the extension → reader registry.
 
         Args:
             readers: Custom readers (defaults to PDF, DOCX, TXT and image readers).
             allowed_extensions: Restrict accepted types (e.g. job descriptions).
+            limits: Resource limits (defaults to :data:`src.config.DEFAULT_LIMITS`).
+            allowed_roots: Directories from which paths may be read (defaults to
+                the bundled ``data/`` directory). Uploads never use paths.
         """
-        image_reader = ImageReader()
-        readers = readers or [PdfReader(ocr_reader=image_reader), DocxReader(), TxtReader(), image_reader]
+        self.limits = limits or DEFAULT_LIMITS
+        self.allowed_roots = tuple(Path(root).resolve() for root in
+                                   (allowed_roots if allowed_roots is not None else TRUSTED_DOCUMENT_ROOTS))
+        image_reader = ImageReader(limits=self.limits)
+        readers = readers or [PdfReader(ocr_reader=image_reader, limits=self.limits),
+                              DocxReader(), TxtReader(), image_reader]
         self._registry: dict[str, BaseReader] = {
             ext: reader for reader in readers for ext in reader.extensions
         }
@@ -111,40 +128,46 @@ class DocumentParser:
 
         if detected not in self._registry:
             allowed = ", ".join(self.supported_extensions)
+            # The user's own extension is not echoed back (it is untrusted input).
             raise UnsupportedFileTypeError(
-                f"Unsupported file type '{detected}'. Supported types: {allowed}"
+                "Unsupported file type",
+                user_message=f"This file format is not supported. Supported formats: {allowed}.",
             )
         if sniffed and extension and detected != extension:
-            logger.warning("File '%s' looks like %s; parsing it as such", filename, sniffed)
+            logger.warning("doc=%s content looks like %s; parsing it as such",
+                           document_id(filename), sniffed)
         return detected
 
     def parse(self, source: DocumentSource, filename: str | None = None) -> ParsedDocument:
         """Parse a document of any supported type.
 
         Args:
-            source: Path, bytes or file-like object (e.g. Streamlit upload).
+            source: Bytes or a file-like object (e.g. a Streamlit upload), or a
+                path inside one of :attr:`allowed_roots` (bundled samples).
             filename: Original filename; inferred from paths/uploads if omitted.
 
         Returns:
             A :class:`ParsedDocument` with cleaned text.
 
         Raises:
+            UnsafePathError: For paths outside the approved directories.
             UnsupportedFileTypeError: For unsupported formats.
-            DocumentParsingError: When decoding fails or the file is too large.
+            DocumentLimitError: When the file exceeds a resource limit.
+            DocumentParsingError: When decoding fails.
             EmptyDocumentError: When no text is found.
         """
-        filename = filename or self._infer_name(source)
-        data = BaseReader.load_bytes(source)
-        if len(data) > MAX_FILE_SIZE_BYTES:
-            raise DocumentParsingError(
-                f"File is too large ({len(data) / 1_048_576:.1f} MB). "
-                f"Maximum size is {MAX_FILE_SIZE_BYTES // 1_048_576} MB."
-            )
+        if isinstance(source, (str, Path)):
+            path = self._resolve_trusted_path(source)
+            filename = filename or path.name
+            data = BaseReader.load_bytes(path.read_bytes(), max_bytes=self.limits.max_upload_bytes)
+        else:
+            filename = filename or getattr(source, "name", None)
+            data = BaseReader.load_bytes(source, max_bytes=self.limits.max_upload_bytes)
         if not data:
-            raise EmptyDocumentError("The uploaded file is empty.")
+            raise EmptyDocumentError("Empty upload", user_message="The uploaded file is empty.")
 
         file_type = self.detect_file_type(data, filename)
-        logger.info("Parsing '%s' as %s", filename, file_type)
+        logger.info("parse doc=%s type=%s bytes=%d", document_id(filename), file_type, len(data))
         text = self._registry[file_type].read(data)
         return ParsedDocument(text=text, source_name=filename or "document", file_type=file_type)
 
@@ -157,15 +180,33 @@ class DocumentParser:
         """
         cleaned = clean_extracted_text(text or "")
         if not cleaned:
-            raise EmptyDocumentError("The pasted text is empty.")
+            raise EmptyDocumentError("Empty pasted text", user_message="The pasted text is empty.")
         return ParsedDocument(text=cleaned, source_name=source_name, file_type="text")
 
-    @staticmethod
-    def _infer_name(source: DocumentSource) -> str | None:
-        """Best-effort filename for paths and file-like objects."""
-        if isinstance(source, (str, Path)):
-            return Path(source).name
-        return getattr(source, "name", None)
+    def _resolve_trusted_path(self, source: str | Path) -> Path:
+        """Resolve ``source`` and ensure it is a file inside an approved root.
+
+        ``Path.resolve`` normalises ``..`` and follows symlinks, so traversal
+        and symlinks pointing outside a root are both caught by the
+        containment check.
+
+        Raises:
+            UnsafePathError: If the resolved path is outside every root.
+            DocumentParsingError: If it does not exist or is not a file.
+        """
+        resolved = Path(source).resolve()
+        if not any(resolved.is_relative_to(root) for root in self.allowed_roots):
+            raise UnsafePathError("Path outside approved document roots")
+        if not resolved.exists():
+            raise DocumentParsingError("File not found", user_message="The file could not be found.")
+        if not resolved.is_file():
+            raise DocumentParsingError("Not a regular file", user_message="The selected path is not a file.")
+        if resolved.stat().st_size > self.limits.max_upload_bytes:
+            raise DocumentLimitError(
+                "File exceeds size limit",
+                user_message=f"File is too large. Maximum size is "
+                             f"{self.limits.max_upload_bytes // 1_048_576} MB.")
+        return resolved
 
 
 def build_resume_parser() -> DocumentParser:

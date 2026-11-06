@@ -7,9 +7,9 @@ import plotly.graph_objects as go
 from src.nlp.extractor import SkillAnalysis
 from src.nlp.vectorizer import VectorizationResult
 from src.scoring.ats_score import ATSResult
-from src.ui.theme import BAND_COLORS, PALETTE
+from src.ui.theme import BAND_COLORS, MONO_STACK, PALETTE, SANS_STACK
 
-_FONT = dict(family="IBM Plex Sans, system-ui, sans-serif", color=PALETTE["ink"], size=13)
+_FONT = dict(family=SANS_STACK.replace("'", ""), color=PALETTE["ink"], size=13)
 
 
 def _base_layout(fig: go.Figure, height: int) -> go.Figure:
@@ -28,7 +28,7 @@ def score_gauge(ats: ATSResult) -> go.Figure:
     fig = go.Figure(go.Indicator(
         mode="gauge+number",
         value=ats.overall,
-        number=dict(suffix="", font=dict(size=54, family="IBM Plex Mono, monospace", color=color)),
+        number=dict(suffix="", font=dict(size=54, family=MONO_STACK.replace("'", ""), color=color)),
         gauge=dict(
             axis=dict(range=[0, 100], tickwidth=0, tickcolor=PALETTE["line"],
                       tickvals=[0, 50, 65, 80, 100], tickfont=dict(size=11, color=PALETTE["muted"])),

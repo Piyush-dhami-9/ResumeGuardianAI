@@ -36,8 +36,10 @@ from src.pipeline import AnalysisResult, ResumeAnalyzer  # noqa: E402
 from src.scoring.recommendation import Priority  # noqa: E402
 from src.ui import charts  # noqa: E402
 from src.ui.components import chips, key_values, recommendation_card, section  # noqa: E402
-from src.ui.theme import BAND_COLORS, GLOBAL_CSS  # noqa: E402
+from src.ui.theme import BAND_COLORS, GLOBAL_CSS, MONO_STACK  # noqa: E402
+from src.utils.errors import describe_error, diagnostic_summary  # noqa: E402
 from src.utils.exceptions import ResumeGuardianError  # noqa: E402
+from src.utils.logger import get_logger  # noqa: E402
 from src.utils.report import build_json_report, build_markdown_report  # noqa: E402
 
 st.set_page_config(
@@ -49,6 +51,7 @@ st.set_page_config(
 st.markdown(GLOBAL_CSS, unsafe_allow_html=True)
 
 RESULT_KEY = "analysis_result"
+logger = get_logger("app")
 
 
 # --------------------------------------------------------------------------- #
@@ -83,6 +86,20 @@ def require_result() -> AnalysisResult | None:
     return result
 
 
+def report_failure(exc: Exception, stage: str) -> None:
+    """Show a safe message, log a privacy-safe diagnostic and drop stale results.
+
+    Raw exception messages and stack traces never reach the UI; known errors
+    show their curated ``user_message`` and anything else a generic sentence.
+    """
+    if isinstance(exc, ResumeGuardianError):
+        logger.info("%s rejected: %s", stage, type(exc).__name__)
+    else:  # unexpected: keep the category and location for developers
+        logger.error("%s failed unexpectedly: %s", stage, diagnostic_summary(exc))
+    st.session_state.pop(RESULT_KEY, None)  # never show an analysis of other documents
+    st.error(describe_error(exc), icon=":material/error:")
+
+
 def fmt_years(value: float | None) -> str:
     """Format a number of years for display."""
     return "not stated" if value is None else f"{value:g} yrs"
@@ -100,7 +117,7 @@ def render_sidebar() -> None:
         if result:
             color = BAND_COLORS.get(result.ats.band, "#0F766E")
             st.markdown(
-                f"<div style='font:600 2rem IBM Plex Mono,monospace;color:{color}'>"
+                f"<div style=\"font:600 2rem {MONO_STACK};color:{color}\">"
                 f"{result.ats.overall:.1f}</div><div style='margin-top:-0.3rem'>{result.ats.band}</div>",
                 unsafe_allow_html=True,
             )
@@ -181,33 +198,36 @@ def home() -> None:
     )
     analyzer = get_analyzer()
     left, right = st.columns(2, gap="large")
-    resume = job = None
+    resume: ParsedDocument | None = None
+    job: ParsedDocument | None = None
     with left, st.container(border=True):
         try:
             resume = resume_input(analyzer)
             if resume:
                 st.caption(f"✓ {resume.source_name}: {resume.word_count} words extracted "
                            f"({resume.file_type.lstrip('.').upper()})")
-        except ResumeGuardianError as exc:
-            st.error(str(exc), icon=":material/error:")
+        except Exception as exc:  # noqa: BLE001 - reported safely, never swallowed
+            report_failure(exc, "resume_input")
     with right, st.container(border=True):
         try:
             job = job_input(analyzer)
             if job:
                 st.caption(f"✓ {job.source_name}: {job.word_count} words")
-        except ResumeGuardianError as exc:
-            st.error(str(exc), icon=":material/error:")
+        except Exception as exc:  # noqa: BLE001 - reported safely, never swallowed
+            report_failure(exc, "job_input")
 
+    ready = resume is not None and job is not None
     if st.button("Analyze resume", type="primary", icon=":material/insights:",
-                 disabled=not (resume and job), width="stretch"):
+                 disabled=not ready, width="stretch") and resume is not None and job is not None:
+        st.session_state.pop(RESULT_KEY, None)
         with st.spinner("Running NLP pipeline…"):
             try:
                 st.session_state[RESULT_KEY] = analyzer.analyze(resume, job)
-            except ResumeGuardianError as exc:
-                st.error(f"Analysis failed: {exc}", icon=":material/error:")
+            except Exception as exc:  # noqa: BLE001 - reported safely, never swallowed
+                report_failure(exc, "analysis")
                 return
         st.switch_page(analysis_page)
-    if not (resume and job):
+    if not ready:
         st.caption("Provide both documents to enable analysis. Tip: choose **Sample** to try it instantly.")
 
 

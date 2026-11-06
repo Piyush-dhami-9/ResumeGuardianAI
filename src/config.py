@@ -22,8 +22,57 @@ SUPPORTED_RESUME_EXTENSIONS: tuple[str, ...] = (
 )
 SUPPORTED_JOB_EXTENSIONS: tuple[str, ...] = (".pdf", ".docx", ".txt")
 
-#: Maximum accepted upload size in bytes (10 MB).
-MAX_FILE_SIZE_BYTES: int = 10 * 1024 * 1024
+#: Directories from which documents may be read by filesystem path. Uploads are
+#: always parsed from memory; paths are only used for the bundled samples.
+TRUSTED_DOCUMENT_ROOTS: tuple[Path, ...] = (DATA_DIR,)
+
+
+@dataclass(frozen=True)
+class SecurityLimits:
+    """Resource limits applied to every document (central, overridable).
+
+    Defaults are sized for resumes: a few letter/A4 pages, phone photos or
+    300-DPI scans. Rendering cost grows with pixels, so pixel budgets rather
+    than byte sizes bound the expensive steps.
+    """
+
+    #: Maximum upload size in bytes; must match ``.streamlit/config.toml``.
+    max_upload_bytes: int = 10 * 1024 * 1024
+    #: PDFs with more pages are rejected before any page is processed.
+    max_pdf_pages: int = 30
+    #: Maximum pages per PDF that may need OCR (no text layer).
+    max_ocr_pages: int = 15
+    #: Rendering resolution for OCR; 200 DPI is enough for resume-sized text.
+    ocr_dpi: int = 200
+    #: Below this DPI OCR is meaningless, so an oversized page is rejected.
+    min_ocr_dpi: int = 72
+    #: Pixel budget for one rendered PDF page (A4 at 200 DPI is ~3.9 MP).
+    max_render_pixels: int = 12_000_000
+    #: Pixel budget for all OCR rendering of one document (15 x ~4 MP pages).
+    max_ocr_total_pixels: int = 60_000_000
+    #: Maximum decoded pixels for an uploaded image (a 48 MP phone photo fits).
+    max_image_pixels: int = 50_000_000
+    #: Maximum width or height of an uploaded image in pixels.
+    max_image_side: int = 12_000
+    #: Small images are upscaled for OCR, but never by more than this factor.
+    max_ocr_upscale: float = 4.0
+    #: Seconds before a single Tesseract call is abandoned.
+    ocr_timeout_seconds: int = 60
+
+    def __post_init__(self) -> None:
+        """Reject inconsistent limits early."""
+        if min(self.max_upload_bytes, self.max_pdf_pages, self.max_ocr_pages, self.ocr_dpi,
+               self.min_ocr_dpi, self.max_render_pixels, self.max_image_pixels,
+               self.max_image_side, self.ocr_timeout_seconds) <= 0:
+            raise ValueError("Security limits must be positive")
+        if self.min_ocr_dpi > self.ocr_dpi:
+            raise ValueError("min_ocr_dpi cannot exceed ocr_dpi")
+
+
+DEFAULT_LIMITS = SecurityLimits()
+
+#: Maximum accepted upload size in bytes (kept for backward compatibility).
+MAX_FILE_SIZE_BYTES: int = DEFAULT_LIMITS.max_upload_bytes
 
 
 @dataclass(frozen=True)
