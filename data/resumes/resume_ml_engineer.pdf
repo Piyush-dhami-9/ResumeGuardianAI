@@ -1,0 +1,66 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [4 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 5 0 R >>
+endobj
+5 0 obj
+<< /Length 1718 >>
+stream
+BT /F1 10 Tf 14 TL 54 738 Td
+(Daniel Okafor) Tj T*
+(Machine Learning Engineer) Tj T*
+(daniel.okafor@example.com | +44 20 7946 0958 | linkedin.com/in/danielokafor |) Tj T*
+(github.com/dokafor) Tj T*
+() Tj T*
+(SUMMARY) Tj T*
+(Machine learning engineer with 5 years of experience taking deep learning models from research) Tj T*
+(to production on cloud platforms.) Tj T*
+() Tj T*
+(SKILLS) Tj T*
+(Python, C++, PyTorch, TensorFlow, Deep Learning, Computer Vision, OpenCV, MLOps, MLflow,) Tj T*
+(Docker, Kubernetes, AWS, AWS SageMaker, GCP, Apache Airflow, Apache Spark, CI/CD,) Tj T*
+(GitHub Actions, Linux, FastAPI, Redis, PostgreSQL, System Design) Tj T*
+() Tj T*
+(EXPERIENCE) Tj T*
+(Senior Machine Learning Engineer, VisionAI Labs | Feb 2022 - Present) Tj T*
+(- Architected a Kubernetes-based model-serving platform handling 3M predictions per day.) Tj T*
+(- Reduced GPU inference cost by 42% by quantising PyTorch models and batching requests.) Tj T*
+(- Built CI/CD pipelines with GitHub Actions and MLflow for 20+ production models.) Tj T*
+() Tj T*
+(Machine Learning Engineer, DataForge | Aug 2019 - Jan 2022) Tj T*
+(- Trained computer-vision models with TensorFlow and OpenCV achieving 96% defect-detection) Tj T*
+(accuracy.) Tj T*
+(- Orchestrated feature pipelines with Apache Airflow and Spark processing 2 TB per day.) Tj T*
+(- Deployed FastAPI microservices on AWS with Docker.) Tj T*
+() Tj T*
+(EDUCATION) Tj T*
+(Master of Science in Artificial Intelligence, University of Edinburgh, 2018 - 2019) Tj T*
+(Bachelor of Engineering in Electrical Engineering, University of Lagos, 2013 - 2017) Tj T*
+() Tj T*
+(PUBLICATIONS) Tj T*
+(Efficient Quantisation for Edge Vision Models, Workshop on Efficient ML, 2023) Tj T*
+ET
+endstream
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000121 00000 n 
+0000000218 00000 n 
+0000000344 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+2114
+%%EOF

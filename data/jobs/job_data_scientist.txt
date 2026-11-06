@@ -1,0 +1,23 @@
+Data Scientist - NLP (Hybrid, Bengaluru)
+
+About the role
+We are looking for a Data Scientist to build NLP and machine learning products that help
+recruiters screen candidates fairly and efficiently.
+
+Responsibilities
+- Design, train and evaluate machine learning and NLP models in Python.
+- Build data pipelines with SQL and Apache Spark.
+- Deploy models as REST APIs using Docker and Kubernetes on AWS.
+- Run A/B testing and communicate results to stakeholders.
+
+Requirements
+- Bachelor's or Master's degree in Computer Science, Statistics or a related field.
+- 3+ years of experience in data science or machine learning.
+- Strong Python, SQL, Pandas, Scikit-learn and Deep Learning (TensorFlow or PyTorch).
+- Experience with NLP libraries such as spaCy, NLTK or Hugging Face.
+- Solid knowledge of statistics and feature engineering.
+
+Nice to have
+- Experience with MLOps tools such as MLflow and Apache Airflow.
+- Familiarity with GCP or Azure.
+- Experience with Large Language Models.

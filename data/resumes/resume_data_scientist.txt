@@ -1,0 +1,36 @@
+Aarav Mehta
+Data Scientist | Bengaluru, India
+aarav.mehta@example.com | +91 98765 43210 | linkedin.com/in/aarav-mehta | github.com/aaravm
+
+SUMMARY
+Data scientist with 4+ years of experience building machine learning and NLP solutions in
+Python. Delivered models that reduced customer churn by 18% and automated document review.
+
+SKILLS
+Python, SQL, R, Pandas, NumPy, Scikit-learn, TensorFlow, PyTorch, NLP, spaCy, NLTK,
+Hugging Face Transformers, Feature Engineering, A/B Testing, Tableau, Git, Docker, AWS, Agile
+
+EXPERIENCE
+Senior Data Scientist, FinNova Analytics | Jan 2023 - Present
+- Built a churn-prediction model with XGBoost and Scikit-learn that reduced churn by 18%.
+- Deployed NLP pipelines with spaCy and Hugging Face to classify 50,000 support tickets per day.
+- Led a team of 3 analysts and mentored 2 interns on statistics and experimentation.
+- Automated weekly reporting in Tableau, saving 12 hours of manual work per week.
+
+Data Scientist, RetailMind | Jul 2021 - Dec 2022
+- Designed A/B testing framework used by 6 product teams; improved conversion by 7%.
+- Developed demand-forecasting models in Python and SQL with 92% accuracy.
+- Containerised model APIs with Docker and deployed them on AWS EC2.
+
+Data Analyst Intern, InsightWorks | Jan 2021 - Jun 2021
+- Cleaned and analysed 2M rows of sales data with Pandas; built dashboards for leadership.
+
+PROJECTS
+Resume Screening with NLP - TF-IDF and BERT embeddings to rank 1,000 resumes; 0.87 F1 score.
+Sentiment Analysis API - Flask REST API serving a PyTorch LSTM model.
+
+EDUCATION
+B.Tech in Computer Science, National Institute of Technology, 2017 - 2021, CGPA 8.6/10
+
+CERTIFICATIONS
+AWS Certified Cloud Practitioner

@@ -1,0 +1,54 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [4 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 5 0 R >>
+endobj
+5 0 obj
+<< /Length 1056 >>
+stream
+BT /F1 10 Tf 14 TL 54 738 Td
+(Senior Machine Learning Engineer - Platform) Tj T*
+() Tj T*
+(Join our ML platform team to scale deep learning models serving millions of users.) Tj T*
+() Tj T*
+(Key responsibilities) Tj T*
+(- Productionise deep learning models built with PyTorch and TensorFlow.) Tj T*
+(- Own model deployment, monitoring and MLOps tooling \(MLflow, Kubeflow\).) Tj T*
+(- Build and maintain Kubernetes infrastructure with Terraform on GCP or AWS.) Tj T*
+(- Optimise inference performance with C++ and CUDA.) Tj T*
+() Tj T*
+(Minimum qualifications) Tj T*
+(- Master's degree in Computer Science, Artificial Intelligence or related technical field.) Tj T*
+(- 5+ years of experience in machine learning engineering.) Tj T*
+(- Expertise in Python, Docker, Kubernetes, CI/CD and Linux.) Tj T*
+(- Strong system design and distributed systems skills.) Tj T*
+() Tj T*
+(Preferred qualifications) Tj T*
+(- PhD in Machine Learning.) Tj T*
+(- Experience with Apache Spark, Apache Kafka and Apache Airflow.) Tj T*
+(- Publications at top ML venues.) Tj T*
+ET
+endstream
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000121 00000 n 
+0000000218 00000 n 
+0000000344 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+1452
+%%EOF

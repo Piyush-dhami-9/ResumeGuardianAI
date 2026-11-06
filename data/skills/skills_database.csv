@@ -1,0 +1,196 @@
+skill,category,aliases,case_sensitive
+Python,Programming Languages,python3|python 3,no
+Java,Programming Languages,java 8|java 11|java 17|core java,no
+C++,Programming Languages,cpp|c plus plus,no
+C,Programming Languages,c language|ansi c,yes
+C#,Programming Languages,csharp|c sharp,no
+JavaScript,Programming Languages,js|ecmascript|es6,no
+TypeScript,Programming Languages,,no
+SQL,Programming Languages,structured query language,no
+R,Programming Languages,r programming|r language|rstudio,yes
+Go,Programming Languages,golang,yes
+Rust,Programming Languages,rust lang,no
+Kotlin,Programming Languages,,no
+Swift,Programming Languages,swiftui,yes
+Scala,Programming Languages,,no
+Ruby,Programming Languages,,no
+PHP,Programming Languages,,no
+MATLAB,Programming Languages,,no
+Bash,Programming Languages,shell scripting|shell script|bash scripting,no
+Perl,Programming Languages,,no
+Dart,Programming Languages,,no
+Haskell,Programming Languages,,no
+Machine Learning,AI/ML,ml|machine-learning,no
+Deep Learning,AI/ML,deep neural networks,no
+Natural Language Processing,AI/ML,nlp|text mining|text analytics,no
+Computer Vision,AI/ML,image processing|image recognition,no
+TensorFlow,AI/ML,tensorflow 2,no
+PyTorch,AI/ML,torch,no
+Scikit-learn,AI/ML,sklearn|scikit learn,no
+Keras,AI/ML,,no
+XGBoost,AI/ML,,no
+LightGBM,AI/ML,,no
+Hugging Face,AI/ML,huggingface|hugging face transformers,no
+Transformers,AI/ML,transformer models|bert|gpt,no
+Large Language Models,AI/ML,llm|llms|large language model,no
+Generative AI,AI/ML,genai|gen ai,no
+Reinforcement Learning,AI/ML,,no
+Neural Networks,AI/ML,neural network|ann|artificial neural networks,no
+CNN,AI/ML,convolutional neural networks|convolutional neural network,no
+RNN,AI/ML,recurrent neural networks|lstm,no
+OpenCV,AI/ML,open cv,no
+spaCy,AI/ML,spacy,no
+NLTK,AI/ML,natural language toolkit,no
+Feature Engineering,AI/ML,,no
+Model Deployment,AI/ML,model serving|deploying models|deployed models,no
+MLOps,AI/ML,ml ops|mlflow,no
+Kubeflow,AI/ML,,no
+CUDA,AI/ML,gpu programming,no
+Time Series Analysis,AI/ML,time series|forecasting,no
+Recommendation Systems,AI/ML,recommender systems|recommendation engine,no
+Data Science,Data Science & Analytics,data scientist,no
+Data Analysis,Data Science & Analytics,data analytics|data analyst|analyzing data,no
+Statistics,Data Science & Analytics,statistical analysis|statistical modeling|statistical modelling,no
+Pandas,Data Science & Analytics,,no
+NumPy,Data Science & Analytics,numpy,no
+SciPy,Data Science & Analytics,,no
+Matplotlib,Data Science & Analytics,,no
+Seaborn,Data Science & Analytics,,no
+Plotly,Data Science & Analytics,,no
+Jupyter,Data Science & Analytics,jupyter notebook|jupyter notebooks|jupyterlab,no
+Tableau,Data Science & Analytics,,no
+Power BI,Data Science & Analytics,powerbi,no
+Excel,Data Science & Analytics,microsoft excel|ms excel|advanced excel,yes
+Data Visualization,Data Science & Analytics,data visualisation|dashboards|dashboarding,no
+A/B Testing,Data Science & Analytics,ab testing|split testing|experimentation,no
+ETL,Data Science & Analytics,extract transform load|data pipelines|data pipeline,no
+Data Mining,Data Science & Analytics,,no
+Data Cleaning,Data Science & Analytics,data wrangling|data preprocessing,no
+Looker,Data Science & Analytics,,no
+Apache Spark,Big Data,spark|pyspark|spark sql,no
+Hadoop,Big Data,hdfs|mapreduce,no
+Apache Kafka,Big Data,kafka,no
+Apache Airflow,Big Data,airflow,no
+Databricks,Big Data,,no
+Snowflake,Big Data,,no
+Hive,Big Data,apache hive,no
+Apache Flink,Big Data,flink,no
+dbt,Big Data,data build tool,no
+Data Warehousing,Big Data,data warehouse|data warehouses,no
+BigQuery,Big Data,google bigquery,no
+Amazon Redshift,Big Data,redshift,no
+MySQL,Databases,,no
+PostgreSQL,Databases,postgres|psql,no
+MongoDB,Databases,mongo,no
+Oracle Database,Databases,oracle db|oracle sql|pl/sql|plsql,no
+SQL Server,Databases,microsoft sql server|mssql|t-sql|tsql,no
+SQLite,Databases,,no
+Redis,Databases,,no
+Cassandra,Databases,apache cassandra,no
+Elasticsearch,Databases,elastic search|elk stack|elk,no
+DynamoDB,Databases,amazon dynamodb,no
+Firebase,Databases,firestore,no
+NoSQL,Databases,nosql databases,no
+Neo4j,Databases,graph database|graph databases,no
+Database Design,Databases,data modeling|data modelling|schema design,no
+AWS,Cloud,amazon web services|aws cloud,no
+Azure,Cloud,microsoft azure|azure cloud,no
+GCP,Cloud,google cloud|google cloud platform,no
+AWS Lambda,Cloud,lambda functions|serverless,no
+Amazon S3,Cloud,s3,no
+Amazon EC2,Cloud,ec2,no
+AWS SageMaker,Cloud,sagemaker,no
+Azure ML,Cloud,azure machine learning,no
+Vertex AI,Cloud,,no
+Heroku,Cloud,,no
+Cloud Computing,Cloud,cloud deployment|cloud infrastructure|cloud native,no
+Docker,DevOps,docker compose|containerization|containers,no
+Kubernetes,DevOps,k8s|eks|aks|gke,no
+Jenkins,DevOps,,no
+CI/CD,DevOps,cicd|continuous integration|continuous deployment|continuous delivery,no
+Terraform,DevOps,infrastructure as code|iac,no
+Ansible,DevOps,,no
+GitHub Actions,DevOps,,no
+GitLab CI,DevOps,gitlab ci/cd,no
+Linux,DevOps,unix|ubuntu|centos|red hat,no
+Nginx,DevOps,,no
+Prometheus,DevOps,,no
+Grafana,DevOps,,no
+Helm,DevOps,helm charts,no
+Microservices,DevOps,microservice architecture|microservice,no
+Monitoring,DevOps,observability|logging and monitoring,no
+HTML,Web Frontend,html5,no
+CSS,Web Frontend,css3,no
+React,Web Frontend,react.js|reactjs|react js,no
+Angular,Web Frontend,angularjs|angular.js,no
+Vue.js,Web Frontend,vue|vuejs,no
+Next.js,Web Frontend,nextjs,no
+Redux,Web Frontend,,no
+Tailwind CSS,Web Frontend,tailwind,no
+Bootstrap,Web Frontend,,no
+jQuery,Web Frontend,jquery,no
+SASS,Web Frontend,scss,no
+Webpack,Web Frontend,,no
+Responsive Design,Web Frontend,responsive web design|mobile-first design,no
+Node.js,Web Backend,nodejs|node js,no
+Express.js,Web Backend,expressjs|express js,no
+Django,Web Backend,django rest framework|drf,no
+Flask,Web Backend,,no
+FastAPI,Web Backend,fast api,no
+Spring Boot,Web Backend,spring framework|spring mvc,no
+ASP.NET,Web Backend,asp.net core|dotnet|.net|.net core,no
+Ruby on Rails,Web Backend,rails,no
+Laravel,Web Backend,,no
+REST APIs,Web Backend,rest api|restful|restful apis,no
+GraphQL,Web Backend,,no
+gRPC,Web Backend,grpc,no
+WebSockets,Web Backend,websocket,no
+Android,Mobile,android development|android sdk,no
+iOS,Mobile,ios development,no
+React Native,Mobile,,no
+Flutter,Mobile,,no
+Xamarin,Mobile,,no
+Unit Testing,Testing & QA,unit tests|test-driven development|tdd,no
+PyTest,Testing & QA,pytest,no
+JUnit,Testing & QA,junit,no
+Selenium,Testing & QA,selenium webdriver,no
+Jest,Testing & QA,,no
+Cypress,Testing & QA,,no
+Integration Testing,Testing & QA,integration tests|end-to-end testing|e2e testing,no
+Postman,Testing & QA,,no
+Cybersecurity,Security,cyber security|information security|infosec,no
+OAuth,Security,oauth2|oauth 2.0|openid connect,no
+JWT,Security,json web tokens,no
+Penetration Testing,Security,pen testing|ethical hacking,no
+Encryption,Security,cryptography|tls|ssl,no
+OWASP,Security,owasp top 10,no
+Network Security,Security,firewalls|vpn,no
+IAM,Security,identity and access management,no
+Git,Tools,version control|git version control,no
+GitHub,Tools,,no
+GitLab,Tools,,no
+Bitbucket,Tools,,no
+Jira,Tools,,no
+Confluence,Tools,,no
+VS Code,Tools,visual studio code|vscode,no
+Figma,Tools,,no
+Agile,Methodologies,agile methodology|agile development,no
+Scrum,Methodologies,scrum master,no
+Kanban,Methodologies,,no
+DevOps Practices,Methodologies,devops culture|devops,no
+Object-Oriented Programming,Computer Science Fundamentals,oop|object oriented programming|object oriented design,no
+Data Structures,Computer Science Fundamentals,data structures and algorithms|dsa,no
+Algorithms,Computer Science Fundamentals,algorithm design,no
+System Design,Computer Science Fundamentals,distributed systems|scalable systems|software architecture,no
+Design Patterns,Computer Science Fundamentals,,no
+Multithreading,Computer Science Fundamentals,concurrency|parallel programming,no
+Operating Systems,Computer Science Fundamentals,,no
+Computer Networks,Computer Science Fundamentals,networking|tcp/ip,no
+Communication,Soft Skills,communication skills|verbal communication|written communication,no
+Leadership,Soft Skills,team leadership|led a team|mentoring|mentored,no
+Teamwork,Soft Skills,collaboration|cross-functional|cross functional teams,no
+Problem Solving,Soft Skills,problem-solving|analytical skills|critical thinking,no
+Project Management,Soft Skills,project planning|pmp,no
+Time Management,Soft Skills,prioritization,no
+Stakeholder Management,Soft Skills,stakeholder communication|client management,no
+Presentation Skills,Soft Skills,public speaking|presenting,no

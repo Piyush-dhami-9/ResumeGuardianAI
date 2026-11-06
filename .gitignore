@@ -1,0 +1,62 @@
+# ---------------------------------------------------------------- Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# ---------------------------------------------------------- Environments
+.venv/
+venv/
+env/
+.python-version
+
+# --------------------------------------------------------------- Secrets
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+*.pem
+*.key
+*.p12
+credentials*.json
+
+# ---------------------------------------- Personal data / private resumes
+# Real resumes and job descriptions must never be committed. Only the
+# generated, fictional samples (scripts/generate_samples.py) are tracked.
+data/resumes/*
+!data/resumes/resume_data_scientist.txt
+!data/resumes/resume_web_developer.docx
+!data/resumes/resume_ml_engineer.pdf
+!data/resumes/resume_fresher.png
+data/jobs/*
+!data/jobs/job_data_scientist.txt
+!data/jobs/job_full_stack.docx
+!data/jobs/job_ml_engineer.pdf
+data/private/
+uploads/
+tmp/
+temp/
+*.local.*
+# Office lock / temp files
+~$*
+*.tmp
+
+# ------------------------------------------------------ Generated output
+*.log
+reports/
+*_ats_report.md
+*_ats_report.json
+
+# --------------------------------------------------------- OS / editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
