@@ -77,6 +77,19 @@ Streamlit usage statistics disabled in `.streamlit/config.toml`).
 
 Without Tesseract everything else works; the app shows a notice and rejects image uploads with a clear message.
 
+The app finds Tesseract even when it is not on the launching process's `PATH`. This happens when an IDE,
+launchd or cron does not read `~/.zprofile`. Discovery order:
+
+1. `RESUMEGUARDIAN_TESSERACT_CMD`: an explicit path, e.g.
+   `RESUMEGUARDIAN_TESSERACT_CMD=/opt/homebrew/bin/tesseract streamlit run app.py`.
+   If it is set but is not an executable file, a warning is logged and discovery continues.
+2. `tesseract` on `PATH`.
+3. `/opt/homebrew/bin/tesseract` (Homebrew on Apple Silicon).
+4. `/usr/local/bin/tesseract` (Homebrew on Intel Macs, many Linux installs).
+
+The selected executable is used for both the availability check and every OCR call. Nothing on the
+machine (PATH, shell files) is modified.
+
 ### 2. Install
 
 ```bash

@@ -10,6 +10,7 @@ import pytesseract
 from PIL import Image, ImageOps
 
 from src.config import DEFAULT_LIMITS, SecurityLimits
+from src.parser import tesseract_locator
 from src.parser.base_reader import BaseReader
 from src.utils.errors import diagnostic_summary
 from src.utils.exceptions import (
@@ -33,11 +34,22 @@ OCR_FAILED_MESSAGE = "Text could not be extracted from this document (OCR failed
 
 @lru_cache(maxsize=1)
 def is_tesseract_available() -> bool:
-    """Return ``True`` when the Tesseract OCR binary can be executed."""
+    """Return ``True`` when a Tesseract executable is found and runs.
+
+    The executable is located by :func:`tesseract_locator.find_tesseract` and
+    assigned to ``pytesseract.pytesseract.tesseract_cmd``, which pytesseract
+    uses for both this version check and every OCR call, so availability and
+    OCR always use the same binary. The result is cached per process.
+    """
+    executable = tesseract_locator.find_tesseract()
+    if executable is None:
+        return False
+    pytesseract.pytesseract.tesseract_cmd = str(executable)
     try:
         pytesseract.get_tesseract_version()
         return True
-    except (pytesseract.TesseractNotFoundError, OSError):
+    except (pytesseract.TesseractNotFoundError, pytesseract.TesseractError, OSError):
+        logger.warning("Tesseract executable found but failed to run")
         return False
 
 
