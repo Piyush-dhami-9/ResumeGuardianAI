@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://resumeguardian.local/schemas/pairs.schema.json",
+  "title": "Resume-job relevance judgements",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": ["resume_id", "job_id", "ratings", "adjudicated"],
+    "additionalProperties": false,
+    "properties": {
+      "resume_id": {"$ref": "common.schema.json#/$defs/id"},
+      "job_id": {"$ref": "common.schema.json#/$defs/id"},
+      "ratings": {
+        "description": "Independent ratings on the 0-4 scale in the guidelines.",
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": ["rater", "score"],
+          "additionalProperties": false,
+          "properties": {"rater": {"type": "string", "minLength": 1}, "score": {"type": "integer", "minimum": 0, "maximum": 4}}
+        }
+      },
+      "adjudicated": {"description": "Final agreed score, or null if not yet adjudicated.", "type": ["integer", "null"], "minimum": 0, "maximum": 4},
+      "notes": {"type": "string"}
+    }
+  }
+}

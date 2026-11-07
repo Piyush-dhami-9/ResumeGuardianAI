@@ -1,0 +1,48 @@
+[
+  {
+    "resume_id": "ex_r1",
+    "job_id": "ex_j1",
+    "ratings": [
+      {
+        "rater": "illustrative-a",
+        "score": 3
+      },
+      {
+        "rater": "illustrative-b",
+        "score": 3
+      }
+    ],
+    "adjudicated": 3
+  },
+  {
+    "resume_id": "ex_r2",
+    "job_id": "ex_j1",
+    "ratings": [
+      {
+        "rater": "illustrative-a",
+        "score": 1
+      },
+      {
+        "rater": "illustrative-b",
+        "score": 0
+      }
+    ],
+    "adjudicated": 1
+  },
+  {
+    "resume_id": "ex_r3",
+    "job_id": "ex_j2",
+    "ratings": [
+      {
+        "rater": "illustrative-a",
+        "score": 3
+      },
+      {
+        "rater": "illustrative-b",
+        "score": 4
+      }
+    ],
+    "adjudicated": 4,
+    "notes": "Illustrative only."
+  }
+]

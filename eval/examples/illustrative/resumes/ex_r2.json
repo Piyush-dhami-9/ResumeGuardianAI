@@ -1,0 +1,75 @@
+{
+  "id": "ex_r2",
+  "document": "ex_r2.txt",
+  "text_sha256": "2989cfbb1be2d9002f4c592e8edf8008bf3ca3d974f91e62858525a4f0d37b88",
+  "annotation": {
+    "status": "illustrative",
+    "annotators": [
+      "framework-author"
+    ],
+    "guidelines_version": "1.0",
+    "annotated_on": "2026-11-07",
+    "notes": "Format demonstration written by the framework author. Not ground truth."
+  },
+  "skills": [
+    {
+      "skill": "SQL",
+      "surface": "SQL",
+      "span": [
+        121,
+        124
+      ],
+      "section": "experience",
+      "context": "used"
+    },
+    {
+      "skill": "Tableau",
+      "surface": "Tableau",
+      "span": [
+        137,
+        144
+      ],
+      "section": "experience",
+      "context": "used"
+    }
+  ],
+  "education": [
+    {
+      "level": "Master",
+      "field": "Statistics",
+      "status": "in_progress",
+      "start": null,
+      "end": "2027",
+      "span": [
+        168,
+        212
+      ]
+    },
+    {
+      "level": "Bachelor",
+      "field": "Mathematics",
+      "status": "completed",
+      "start": "2019",
+      "end": "2023",
+      "span": [
+        213,
+        246
+      ]
+    }
+  ],
+  "roles": [
+    {
+      "title": "Data Analyst Intern",
+      "organization": "Sample Labs",
+      "start": "2023-06",
+      "end": "2023-08",
+      "employment_type": "internship",
+      "span": [
+        58,
+        112
+      ]
+    }
+  ],
+  "experience_months": 3,
+  "stated_years": null
+}

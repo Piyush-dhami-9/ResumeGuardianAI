@@ -1,0 +1,63 @@
+{
+  "id": "ex_j1",
+  "document": "ex_j1.txt",
+  "text_sha256": "267a18e10d9421b8d6a3de54f6e444e11ca54d81b708ee12038c5b5ca298ddb6",
+  "annotation": {
+    "status": "illustrative",
+    "annotators": [
+      "framework-author"
+    ],
+    "guidelines_version": "1.0",
+    "annotated_on": "2026-11-07",
+    "notes": "Format demonstration written by the framework author. Not ground truth."
+  },
+  "skills": [
+    {
+      "skill": "Python",
+      "surface": "Python",
+      "span": [
+        74,
+        80
+      ],
+      "importance": "required"
+    },
+    {
+      "skill": "PostgreSQL",
+      "surface": "PostgreSQL",
+      "span": [
+        85,
+        95
+      ],
+      "importance": "required"
+    },
+    {
+      "skill": "Kubernetes",
+      "surface": "Kubernetes",
+      "span": [
+        174,
+        184
+      ],
+      "importance": "preferred"
+    },
+    {
+      "skill": "Java",
+      "surface": "Java",
+      "span": [
+        187,
+        191
+      ],
+      "importance": "negated"
+    }
+  ],
+  "education_requirement": {
+    "required_levels": [
+      "Bachelor"
+    ],
+    "preferred_levels": [],
+    "no_degree_required": false,
+    "fields": [
+      "Computer Science"
+    ]
+  },
+  "min_years": 2
+}

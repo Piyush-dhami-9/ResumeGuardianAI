@@ -1,0 +1,94 @@
+{
+  "id": "ex_r1",
+  "document": "ex_r1.txt",
+  "text_sha256": "adc50745ef5d73401e68fe94fe0291ba3b579b9bf09296375b45662850fc27a6",
+  "annotation": {
+    "status": "illustrative",
+    "annotators": [
+      "framework-author"
+    ],
+    "guidelines_version": "1.0",
+    "annotated_on": "2026-11-07",
+    "notes": "Format demonstration written by the framework author. Not ground truth."
+  },
+  "skills": [
+    {
+      "skill": "Kubernetes",
+      "surface": "Kubernetes",
+      "span": [
+        89,
+        99
+      ],
+      "section": "summary",
+      "context": "aspirational"
+    },
+    {
+      "skill": "REST APIs",
+      "surface": "REST APIs",
+      "span": [
+        175,
+        184
+      ],
+      "section": "experience",
+      "context": "used"
+    },
+    {
+      "skill": "Python",
+      "surface": "Python",
+      "span": [
+        188,
+        194
+      ],
+      "section": "experience",
+      "context": "used"
+    },
+    {
+      "skill": "PostgreSQL",
+      "surface": "PostgreSQL",
+      "span": [
+        199,
+        209
+      ],
+      "section": "experience",
+      "context": "used"
+    },
+    {
+      "skill": "Java",
+      "surface": "Java",
+      "span": [
+        232,
+        236
+      ],
+      "section": "experience",
+      "context": "negated"
+    }
+  ],
+  "education": [
+    {
+      "level": "Bachelor",
+      "field": "Computer Science",
+      "status": "completed",
+      "start": "2017",
+      "end": "2021",
+      "span": [
+        249,
+        307
+      ]
+    }
+  ],
+  "roles": [
+    {
+      "title": "Backend Developer",
+      "organization": "Example Corp",
+      "start": "2022-01",
+      "end": "2023-12",
+      "employment_type": "full_time",
+      "span": [
+        113,
+        166
+      ]
+    }
+  ],
+  "experience_months": 24,
+  "stated_years": null
+}

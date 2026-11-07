@@ -1,0 +1,5 @@
+Priya Nair (fictional)
+
+EXPERIENCE
+Frontend Developer, Demo Studio | Mar 2021 - Present
+- Built React apps with TypeScript.

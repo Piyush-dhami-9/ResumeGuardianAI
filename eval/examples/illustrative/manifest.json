@@ -1,0 +1,29 @@
+{
+  "name": "illustrative-example",
+  "version": "1.0",
+  "provenance": "illustrative",
+  "contains_personal_data": false,
+  "guidelines_version": "1.0",
+  "description": "Tiny fictional dataset that demonstrates the format and exercises the harness. Its labels are NOT ground truth and its metrics are NOT accuracy measurements.",
+  "splits": {
+    "dev": {
+      "resumes": [
+        "ex_r1",
+        "ex_r2"
+      ],
+      "jobs": [
+        "ex_j1"
+      ]
+    },
+    "test": {
+      "resumes": [
+        "ex_r3"
+      ],
+      "jobs": [
+        "ex_j2"
+      ],
+      "frozen": true,
+      "sha256": "bbd645b49c5f95b90fde599481b91185803bc0397ce9564575579666263ec6be"
+    }
+  }
+}

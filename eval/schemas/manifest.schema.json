@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://resumeguardian.local/schemas/manifest.schema.json",
+  "title": "Evaluation dataset manifest",
+  "type": "object",
+  "required": ["name", "version", "provenance", "contains_personal_data", "guidelines_version", "splits"],
+  "additionalProperties": false,
+  "properties": {
+    "name": {"type": "string", "minLength": 1},
+    "version": {"type": "string", "minLength": 1},
+    "provenance": {
+      "description": "illustrative = format demo, never ground truth; synthetic = fictional documents annotated per guidelines; consented_anonymised = real documents used with consent and anonymised.",
+      "enum": ["illustrative", "synthetic", "consented_anonymised"]
+    },
+    "contains_personal_data": {"type": "boolean"},
+    "guidelines_version": {"type": "string", "pattern": "^\\d+\\.\\d+$"},
+    "splits": {
+      "type": "object",
+      "required": ["dev", "test"],
+      "additionalProperties": false,
+      "properties": {
+        "dev": {"$ref": "#/$defs/split"},
+        "test": {
+          "allOf": [{"$ref": "#/$defs/split"}],
+          "properties": {
+            "frozen": {"type": "boolean"},
+            "sha256": {"description": "Checksum over every test-split file; set by scripts/evaluate.py --freeze-test.", "type": ["string", "null"], "pattern": "^[0-9a-f]{64}$"}
+          }
+        }
+      }
+    },
+    "description": {"type": "string"}
+  },
+  "$defs": {
+    "split": {
+      "type": "object",
+      "required": ["resumes", "jobs"],
+      "properties": {
+        "resumes": {"type": "array", "items": {"$ref": "common.schema.json#/$defs/id"}, "uniqueItems": true},
+        "jobs": {"type": "array", "items": {"$ref": "common.schema.json#/$defs/id"}, "uniqueItems": true},
+        "frozen": {"type": "boolean"},
+        "sha256": {"type": ["string", "null"]}
+      },
+      "additionalProperties": false
+    }
+  }
+}

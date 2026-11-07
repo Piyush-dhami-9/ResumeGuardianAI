@@ -1,0 +1,13 @@
+Alex Kim (fictional)
+alex.kim@example.com
+
+SUMMARY
+Backend developer. Currently learning Kubernetes.
+
+EXPERIENCE
+Backend Developer, Example Corp | Jan 2022 - Dec 2023
+- Built REST APIs in Python and PostgreSQL.
+- No experience with Java.
+
+EDUCATION
+B.Sc. in Computer Science, Example University, 2017 - 2021

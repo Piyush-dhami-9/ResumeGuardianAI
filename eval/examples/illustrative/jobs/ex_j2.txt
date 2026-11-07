@@ -1,0 +1,5 @@
+Frontend Engineer (fictional)
+
+Must have: React and TypeScript.
+3+ years of experience.
+No degree required.

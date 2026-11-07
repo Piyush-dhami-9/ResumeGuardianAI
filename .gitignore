@@ -48,6 +48,12 @@ temp/
 ~$*
 *.tmp
 
+# ------------------------------------------------- Evaluation datasets
+# Real or consented evaluation documents and generated reports stay local.
+# Only schemas, guidelines and the fictional illustrative example are tracked.
+eval/data/
+eval/reports/
+
 # ------------------------------------------------------ Generated output
 *.log
 reports/

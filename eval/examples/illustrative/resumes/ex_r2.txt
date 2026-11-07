@@ -1,0 +1,10 @@
+Sam Rivera (fictional)
+sam.rivera@example.com
+
+EXPERIENCE
+Data Analyst Intern, Sample Labs | Jun 2023 - Aug 2023
+- Wrote SQL queries and Tableau dashboards.
+
+EDUCATION
+Pursuing M.Sc. in Statistics (expected 2027)
+B.Sc. in Mathematics, 2019 - 2023

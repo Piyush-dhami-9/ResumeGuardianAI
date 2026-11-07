@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://resumeguardian.local/schemas/common.schema.json",
+  "title": "Shared definitions",
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+    },
+    "span": {
+      "description": "Half-open [start, end) character offsets into the document text produced by DocumentParser (see text_sha256).",
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "partialDate": {
+      "description": "YYYY or YYYY-MM. Use null when the document gives no date.",
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^(19|20)\\d{2}(-(0[1-9]|1[0-2]))?$"
+    },
+    "endDate": {
+      "description": "Like partialDate, or \"present\" for ongoing roles/studies.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/partialDate"
+        },
+        {
+          "const": "present"
+        }
+      ]
+    },
+    "degreeLevel": {
+      "enum": [
+        "High School",
+        "Diploma",
+        "Associate",
+        "Bachelor",
+        "Master",
+        "Doctorate"
+      ]
+    },
+    "section": {
+      "enum": [
+        "header",
+        "summary",
+        "experience",
+        "education",
+        "skills",
+        "projects",
+        "certifications",
+        "achievements",
+        "publications",
+        "other"
+      ]
+    },
+    "annotation": {
+      "type": "object",
+      "required": [
+        "status",
+        "annotators",
+        "guidelines_version",
+        "annotated_on"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "description": "illustrative = written to demonstrate the format, never ground truth; draft = incomplete; single = one annotator; double = two independent annotators, not adjudicated; adjudicated = disagreements resolved.",
+          "enum": [
+            "illustrative",
+            "draft",
+            "single",
+            "double",
+            "adjudicated"
+          ]
+        },
+        "annotators": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "guidelines_version": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+$"
+        },
+        "notes": {
+          "type": "string"
+        },
+        "annotated_on": {
+          "description": "Date the annotation was made (YYYY-MM-DD). Time-dependent fields such as 'present' roles and in-progress degrees are evaluated as of this date.",
+          "type": "string",
+          "format": "date",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        }
+      }
+    }
+  }
+}

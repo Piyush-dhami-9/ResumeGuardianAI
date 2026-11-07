@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://resumeguardian.local/schemas/job.schema.json",
+  "title": "Job description annotation",
+  "type": "object",
+  "required": ["id", "document", "text_sha256", "annotation", "skills", "education_requirement", "min_years"],
+  "additionalProperties": false,
+  "properties": {
+    "id": {"$ref": "common.schema.json#/$defs/id"},
+    "document": {"type": "string", "pattern": "^[^/\\\\]+\\.(pdf|docx|txt)$"},
+    "text_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "annotation": {"$ref": "common.schema.json#/$defs/annotation"},
+    "skills": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["skill", "surface", "span", "importance"],
+        "additionalProperties": false,
+        "properties": {
+          "skill": {"type": "string", "minLength": 1},
+          "surface": {"type": "string", "minLength": 1},
+          "span": {"$ref": "common.schema.json#/$defs/span"},
+          "importance": {
+            "description": "required / preferred, or negated when the job explicitly does not want or need it.",
+            "enum": ["required", "preferred", "negated"]
+          }
+        }
+      }
+    },
+    "education_requirement": {
+      "type": "object",
+      "required": ["required_levels", "preferred_levels", "no_degree_required", "fields"],
+      "additionalProperties": false,
+      "properties": {
+        "required_levels": {"description": "Acceptable levels (e.g. BS/MS -> [Bachelor, Master]).", "type": "array", "items": {"$ref": "common.schema.json#/$defs/degreeLevel"}, "uniqueItems": true},
+        "preferred_levels": {"type": "array", "items": {"$ref": "common.schema.json#/$defs/degreeLevel"}, "uniqueItems": true},
+        "no_degree_required": {"type": "boolean"},
+        "fields": {"type": "array", "items": {"type": "string"}, "uniqueItems": true}
+      }
+    },
+    "min_years": {"description": "Minimum overall years of experience required; null if not stated.", "type": ["number", "null"], "minimum": 0}
+  }
+}

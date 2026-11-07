@@ -1,0 +1,52 @@
+{
+  "id": "ex_r3",
+  "document": "ex_r3.txt",
+  "text_sha256": "f3515358d6d510c26a79b46f3e181183a2f437a19400772fc3822b433574c0ef",
+  "annotation": {
+    "status": "illustrative",
+    "annotators": [
+      "framework-author"
+    ],
+    "guidelines_version": "1.0",
+    "annotated_on": "2026-11-07",
+    "notes": "Format demonstration written by the framework author. Not ground truth."
+  },
+  "skills": [
+    {
+      "skill": "React",
+      "surface": "React",
+      "span": [
+        96,
+        101
+      ],
+      "section": "experience",
+      "context": "used"
+    },
+    {
+      "skill": "TypeScript",
+      "surface": "TypeScript",
+      "span": [
+        112,
+        122
+      ],
+      "section": "experience",
+      "context": "used"
+    }
+  ],
+  "education": [],
+  "roles": [
+    {
+      "title": "Frontend Developer",
+      "organization": "Demo Studio",
+      "start": "2021-03",
+      "end": "present",
+      "employment_type": "full_time",
+      "span": [
+        35,
+        87
+      ]
+    }
+  ],
+  "experience_months": 69,
+  "stated_years": null
+}

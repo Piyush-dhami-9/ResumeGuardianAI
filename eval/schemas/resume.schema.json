@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://resumeguardian.local/schemas/resume.schema.json",
+  "title": "Resume annotation",
+  "type": "object",
+  "required": ["id", "document", "text_sha256", "annotation", "skills", "education", "roles", "experience_months"],
+  "additionalProperties": false,
+  "properties": {
+    "id": {"$ref": "common.schema.json#/$defs/id"},
+    "document": {"description": "File name inside the dataset's resumes/ folder.", "type": "string", "pattern": "^[^/\\\\]+\\.(pdf|docx|txt|png|jpg|jpeg)$"},
+    "text_sha256": {"description": "SHA-256 of the text DocumentParser extracts; spans refer to this text.", "type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "annotation": {"$ref": "common.schema.json#/$defs/annotation"},
+    "skills": {
+      "description": "Every mention of a skill. Canonical names follow skills_database.csv; skills absent from it are allowed (they measure coverage gaps).",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["skill", "surface", "span", "section", "context"],
+        "additionalProperties": false,
+        "properties": {
+          "skill": {"type": "string", "minLength": 1},
+          "surface": {"description": "Exact text at span.", "type": "string", "minLength": 1},
+          "span": {"$ref": "common.schema.json#/$defs/span"},
+          "section": {"$ref": "common.schema.json#/$defs/section"},
+          "context": {
+            "description": "used = the candidate has applied the skill; negated = explicitly lacks it; aspirational = wants to learn / is learning; incidental = mentioned without the candidate using it (e.g. recruited for it, hobby name clash).",
+            "enum": ["used", "negated", "aspirational", "incidental"]
+          }
+        }
+      }
+    },
+    "education": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["level", "field", "status", "start", "end"],
+        "additionalProperties": false,
+        "properties": {
+          "level": {"$ref": "common.schema.json#/$defs/degreeLevel"},
+          "field": {"type": ["string", "null"]},
+          "status": {"enum": ["completed", "in_progress"]},
+          "start": {"$ref": "common.schema.json#/$defs/partialDate"},
+          "end": {"$ref": "common.schema.json#/$defs/endDate"},
+          "span": {"$ref": "common.schema.json#/$defs/span"}
+        }
+      }
+    },
+    "roles": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["title", "start", "end", "employment_type"],
+        "additionalProperties": false,
+        "properties": {
+          "title": {"type": "string", "minLength": 1},
+          "organization": {"type": ["string", "null"]},
+          "start": {"$ref": "common.schema.json#/$defs/partialDate"},
+          "end": {"$ref": "common.schema.json#/$defs/endDate"},
+          "employment_type": {"enum": ["full_time", "part_time", "internship", "contract", "freelance", "volunteer", "other"]},
+          "span": {"$ref": "common.schema.json#/$defs/span"}
+        }
+      }
+    },
+    "experience_months": {
+      "description": "Annotator's total of professional experience in months, overlaps counted once, per the guidelines. null if it cannot be determined from the document.",
+      "type": ["integer", "null"], "minimum": 0
+    },
+    "stated_years": {"description": "Years the candidate claims in prose, if any.", "type": ["number", "null"], "minimum": 0}
+  }
+}

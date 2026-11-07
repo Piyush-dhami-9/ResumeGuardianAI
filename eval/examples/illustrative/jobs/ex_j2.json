@@ -1,0 +1,41 @@
+{
+  "id": "ex_j2",
+  "document": "ex_j2.txt",
+  "text_sha256": "91510337155bc2786b0e00e84cbb8d12d225e7246f98bee027223ffe9e92839f",
+  "annotation": {
+    "status": "illustrative",
+    "annotators": [
+      "framework-author"
+    ],
+    "guidelines_version": "1.0",
+    "annotated_on": "2026-11-07",
+    "notes": "Format demonstration written by the framework author. Not ground truth."
+  },
+  "skills": [
+    {
+      "skill": "React",
+      "surface": "React",
+      "span": [
+        42,
+        47
+      ],
+      "importance": "required"
+    },
+    {
+      "skill": "TypeScript",
+      "surface": "TypeScript",
+      "span": [
+        52,
+        62
+      ],
+      "importance": "required"
+    }
+  ],
+  "education_requirement": {
+    "required_levels": [],
+    "preferred_levels": [],
+    "no_degree_required": true,
+    "fields": []
+  },
+  "min_years": 3
+}
