@@ -1,0 +1,95 @@
+{
+  "schema_version": "2.0",
+  "id": "ex2_j1",
+  "document": "ex2_j1.txt",
+  "text_sha256": "4804e1c02d5ca67ea09f13e31715740dd5b4c7d633823b3302bfbc0ff14a5182",
+  "record": {
+    "kind": "adjudicated",
+    "adjudicator": "adj01",
+    "status": "illustrative",
+    "guidelines_version": "2.0",
+    "adjudicated_on": "2026-11-07",
+    "sources": [
+      {
+        "annotator": "ann01",
+        "sha256": "3abd7f8c7c759936a4098814b0d810c628df41142c8941207139f2825583caf6"
+      },
+      {
+        "annotator": "ann02",
+        "sha256": "f12a10c685d79be01381bd7108b7c0213d637203b4b064bef577956954d296f4"
+      }
+    ],
+    "decisions": [
+      {
+        "field": "education_requirement/related_field_accepted",
+        "values": {
+          "ann01": true,
+          "ann02": false
+        },
+        "resolution": true,
+        "rationale": "'or a related field' accepts related fields (guidelines 2.0, jobs).",
+        "evidence_span": [
+          121,
+          139
+        ]
+      }
+    ],
+    "notes": "Format demonstration written by the framework author. Not ground truth."
+  },
+  "skills": [
+    {
+      "skill": "SQL",
+      "surface": "SQL",
+      "span": [
+        70,
+        73
+      ],
+      "importance": "required"
+    },
+    {
+      "skill": "Tableau",
+      "surface": "Tableau",
+      "span": [
+        78,
+        85
+      ],
+      "importance": "required"
+    },
+    {
+      "skill": "Python",
+      "surface": "Python",
+      "span": [
+        158,
+        164
+      ],
+      "importance": "preferred"
+    },
+    {
+      "skill": "SQL",
+      "surface": "SQL",
+      "span": [
+        176,
+        179
+      ],
+      "importance": "preferred"
+    }
+  ],
+  "education_requirement": {
+    "required_levels": [
+      "Bachelor"
+    ],
+    "preferred_levels": [],
+    "no_degree_required": false,
+    "fields": [
+      "Statistics"
+    ],
+    "related_field_accepted": true,
+    "equivalent_experience_accepted": false
+  },
+  "min_years": 2,
+  "min_years_span": [
+    42,
+    50
+  ],
+  "min_years_preferred": null
+}

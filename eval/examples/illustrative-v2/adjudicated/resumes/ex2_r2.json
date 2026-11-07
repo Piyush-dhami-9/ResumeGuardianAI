@@ -1,0 +1,77 @@
+{
+  "schema_version": "2.0",
+  "id": "ex2_r2",
+  "document": "ex2_r2.txt",
+  "text_sha256": "ff6765326b66c6f341f237787dcb2e72c4efeefd0bdb64f2a3fa14fc105e8b18",
+  "record": {
+    "kind": "adjudicated",
+    "adjudicator": "adj01",
+    "status": "illustrative",
+    "guidelines_version": "2.0",
+    "adjudicated_on": "2026-11-07",
+    "sources": [
+      {
+        "annotator": "ann01",
+        "sha256": "024b28c26459cf7ae6697337c2441b364f8f3ac68ba75b9021d5f640165df823"
+      },
+      {
+        "annotator": "ann02",
+        "sha256": "d122c2631a027fdca7a499614739d4db47c7dff35b432bf3e8ea8a4b4ccf6c9f"
+      }
+    ],
+    "decisions": [],
+    "notes": "Format demonstration written by the framework author. Not ground truth."
+  },
+  "skills": [
+    {
+      "skill": "React",
+      "surface": "React",
+      "span": [
+        110,
+        115
+      ],
+      "section": "experience",
+      "context": "used"
+    },
+    {
+      "skill": "JavaScript",
+      "surface": "JavaScript",
+      "span": [
+        120,
+        130
+      ],
+      "section": "experience",
+      "context": "used"
+    }
+  ],
+  "education": [
+    {
+      "level": "Bachelor",
+      "field": "Computer Science",
+      "qualification_label": "B.Tech",
+      "status": "in_progress",
+      "start": null,
+      "end": "2027",
+      "span": [
+        143,
+        194
+      ]
+    }
+  ],
+  "roles": [
+    {
+      "title": "Web Developer Intern",
+      "organization_label": "Startup B",
+      "start": "2024-06",
+      "end": "2024-08",
+      "employment_type": "internship",
+      "counts_as_experience": true,
+      "span": [
+        37,
+        90
+      ]
+    }
+  ],
+  "experience_months": 3,
+  "stated_years": null
+}

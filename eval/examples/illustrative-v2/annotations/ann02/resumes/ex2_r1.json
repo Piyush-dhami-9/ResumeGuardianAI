@@ -1,0 +1,90 @@
+{
+  "schema_version": "2.0",
+  "id": "ex2_r1",
+  "document": "ex2_r1.txt",
+  "text_sha256": "2443d49f6439999ade9df2fae6934a6a0c4be156f0f254f28b38996e8c93c8da",
+  "record": {
+    "kind": "individual",
+    "annotator": "ann02",
+    "status": "illustrative",
+    "guidelines_version": "2.0",
+    "annotated_on": "2026-11-07",
+    "notes": "Format demonstration written by the framework author. Not ground truth."
+  },
+  "skills": [
+    {
+      "skill": "Docker",
+      "surface": "Docker",
+      "span": [
+        130,
+        136
+      ],
+      "section": "summary",
+      "context": "used"
+    },
+    {
+      "skill": "Tableau",
+      "surface": "Tableau",
+      "span": [
+        204,
+        211
+      ],
+      "section": "experience",
+      "context": "used"
+    },
+    {
+      "skill": "SQL",
+      "surface": "SQL",
+      "span": [
+        233,
+        236
+      ],
+      "section": "experience",
+      "context": "used"
+    },
+    {
+      "skill": "Python",
+      "surface": "Python",
+      "span": [
+        276,
+        282
+      ],
+      "section": "experience",
+      "context": "used"
+    }
+  ],
+  "education": [
+    {
+      "level": "Bachelor",
+      "field": "Statistics",
+      "qualification_label": "B.Sc.",
+      "status": "completed",
+      "start": "2018",
+      "end": "2021",
+      "span": [
+        295,
+        341
+      ]
+    }
+  ],
+  "roles": [
+    {
+      "title": "Data Analyst",
+      "organization_label": "Company A",
+      "start": "2022-02",
+      "end": "2025-01",
+      "employment_type": "full_time",
+      "counts_as_experience": true,
+      "span": [
+        150,
+        195
+      ]
+    }
+  ],
+  "experience_months": 36,
+  "stated_years": 3,
+  "stated_years_span": [
+    87,
+    95
+  ]
+}

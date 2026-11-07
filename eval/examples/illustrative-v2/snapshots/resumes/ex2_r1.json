@@ -1,0 +1,24 @@
+{
+  "snapshot_format": "1.0",
+  "id": "ex2_r1",
+  "folder": "resumes",
+  "document": "ex2_r1.txt",
+  "document_sha256": "6f01702859091f8dd5c6c5b2939c6f1770b67da9f27072275fb3de9771baefca",
+  "text_sha256": "2443d49f6439999ade9df2fae6934a6a0c4be156f0f254f28b38996e8c93c8da",
+  "length": 341,
+  "created_on": "2026-11-07",
+  "extractor": {
+    "python": "3.12.4",
+    "packages": {
+      "pdfplumber": "0.11.10",
+      "pdfminer.six": "20260107",
+      "pypdfium2": "5.13.0",
+      "python-docx": "1.2.0",
+      "Pillow": "12.3.0",
+      "pytesseract": "0.3.13"
+    },
+    "extractor_code_sha256": "a2afcf9541d40e6aae1886f5305785007fbc1e6e42427ebc612020777f46449a",
+    "tesseract": "not used"
+  },
+  "text": "Jordan Lee (fictional)\njordan.lee@example.com | +1 555 0142\n\nSUMMARY\nData analyst with 3+ years of experience. Currently learning Docker.\n\nEXPERIENCE\nData Analyst, Company A | Feb 2022 - Jan 2025\n- Built Tableau dashboards and wrote SQL queries.\n- Automated weekly reports in Python.\n\nEDUCATION\nB.Sc. in Statistics, University A, 2018 - 2021"
+}

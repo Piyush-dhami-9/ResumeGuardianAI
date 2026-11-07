@@ -1,0 +1,63 @@
+{
+  "schema_version": "2.0",
+  "id": "ex2_j2",
+  "document": "ex2_j2.txt",
+  "text_sha256": "4a6e81aa35f0fae3c4adb61a99ff9d5facf2dcc27229b862933b05b39e2d145c",
+  "record": {
+    "kind": "adjudicated",
+    "adjudicator": "adj01",
+    "status": "illustrative",
+    "guidelines_version": "2.0",
+    "adjudicated_on": "2026-11-07",
+    "sources": [
+      {
+        "annotator": "ann01",
+        "sha256": "a4fa7c7d6ae63468ba8477d83c535c5e2f2124d683eadf2f2359909a6e1f14da"
+      },
+      {
+        "annotator": "ann02",
+        "sha256": "57d0bc9bb5d441dc5b4a975457ff1f9649d0a999c3e895f6395a6b1e4b0956bc"
+      }
+    ],
+    "decisions": [],
+    "notes": "Format demonstration written by the framework author. Not ground truth."
+  },
+  "skills": [
+    {
+      "skill": "PyTorch",
+      "surface": "PyTorch",
+      "span": [
+        50,
+        57
+      ],
+      "importance": "required",
+      "core": true
+    },
+    {
+      "skill": "Docker",
+      "surface": "Docker",
+      "span": [
+        62,
+        68
+      ],
+      "importance": "required",
+      "core": true
+    }
+  ],
+  "education_requirement": {
+    "required_levels": [],
+    "preferred_levels": [
+      "Master"
+    ],
+    "no_degree_required": false,
+    "fields": [],
+    "related_field_accepted": false,
+    "equivalent_experience_accepted": false
+  },
+  "min_years": 3,
+  "min_years_span": [
+    70,
+    78
+  ],
+  "min_years_preferred": null
+}

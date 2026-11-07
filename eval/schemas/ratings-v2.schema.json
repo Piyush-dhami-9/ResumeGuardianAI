@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://resumeguardian.local/schemas/ratings-v2.schema.json",
+  "title": "One rater's independent pair ratings (schema 2.0)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "rater", "status", "guidelines_version", "rated_on", "blind_confirmed", "ratings"],
+  "properties": {
+    "schema_version": {"$ref": "common-v2.schema.json#/$defs/schemaVersion"},
+    "rater": {"$ref": "common-v2.schema.json#/$defs/personId"},
+    "status": {"enum": ["draft", "submitted", "illustrative"]},
+    "guidelines_version": {"$ref": "common-v2.schema.json#/$defs/guidelinesVersion"},
+    "rated_on": {"$ref": "common-v2.schema.json#/$defs/date"},
+    "blind_confirmed": {"description": "The rater confirms they saw neither ResumeGuardian's output nor other raters' ratings.", "const": true},
+    "ratings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["resume_id", "job_id", "overall", "skill_alignment", "education_alignment", "experience_alignment", "confidence", "rationale"],
+        "properties": {
+          "resume_id": {"$ref": "common.schema.json#/$defs/id"},
+          "job_id": {"$ref": "common.schema.json#/$defs/id"},
+          "overall": {"$ref": "common-v2.schema.json#/$defs/overall"},
+          "skill_alignment": {"$ref": "common-v2.schema.json#/$defs/alignment"},
+          "education_alignment": {"$ref": "common-v2.schema.json#/$defs/alignment"},
+          "experience_alignment": {"$ref": "common-v2.schema.json#/$defs/alignment"},
+          "confidence": {"$ref": "common-v2.schema.json#/$defs/confidence"},
+          "rationale": {"type": "string", "minLength": 1, "maxLength": 2000},
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["document", "span", "quote"],
+              "properties": {
+                "document": {"enum": ["resume", "job"]},
+                "span": {"$ref": "common.schema.json#/$defs/span"},
+                "quote": {"type": "string", "minLength": 1, "maxLength": 500}
+              }
+            }
+          },
+          "uncertainty": {"description": "Why the rating is uncertain, if it is.", "$ref": "common-v2.schema.json#/$defs/freeText"}
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "schema_version": "2.0",
+  "id": "ex2_r3",
+  "document": "ex2_r3.txt",
+  "text_sha256": "ebd9b5d803eca074155c68f54c3d058b2907cf3ab8f6d963c77026e9dcbeef97",
+  "record": {
+    "kind": "adjudicated",
+    "adjudicator": "adj01",
+    "status": "illustrative",
+    "guidelines_version": "2.0",
+    "adjudicated_on": "2026-11-07",
+    "sources": [
+      {
+        "annotator": "ann01",
+        "sha256": "e8b5c6c2c5ca4a3c5b7deb80128a59df4306d15642a8c49ca6711a58452bb5ad"
+      },
+      {
+        "annotator": "ann02",
+        "sha256": "eb5b497965b9c89dc13d03b356c76fe9763ca4f248cc230eacb546608334fd32"
+      }
+    ],
+    "decisions": [],
+    "notes": "Format demonstration written by the framework author. Not ground truth."
+  },
+  "skills": [
+    {
+      "skill": "Machine Learning",
+      "surface": "Machine learning",
+      "span": [
+        32,
+        48
+      ],
+      "section": "summary",
+      "context": "used"
+    },
+    {
+      "skill": "PyTorch",
+      "surface": "PyTorch",
+      "span": [
+        125,
+        132
+      ],
+      "section": "experience",
+      "context": "used"
+    },
+    {
+      "skill": "Docker",
+      "surface": "Docker",
+      "span": [
+        163,
+        169
+      ],
+      "section": "experience",
+      "context": "used"
+    }
+  ],
+  "education": [
+    {
+      "level": "Master",
+      "field": "Computer Science",
+      "qualification_label": "M.Sc.",
+      "status": "completed",
+      "start": "2019",
+      "end": "2020",
+      "span": [
+        182,
+        220
+      ]
+    }
+  ],
+  "roles": [
+    {
+      "title": "ML Engineer",
+      "organization_label": "Company C",
+      "start": "2021-01",
+      "end": "present",
+      "employment_type": "full_time",
+      "counts_as_experience": true,
+      "span": [
+        71,
+        114
+      ]
+    }
+  ],
+  "experience_months": 71,
+  "stated_years": null
+}

@@ -1,0 +1,24 @@
+{
+  "snapshot_format": "1.0",
+  "id": "ex2_r2",
+  "folder": "resumes",
+  "document": "ex2_r2.txt",
+  "document_sha256": "5951baaa93a0a3d2b3b6c4a8b2ede52b8b9227bfed6b96949f625e6dc646c709",
+  "text_sha256": "ff6765326b66c6f341f237787dcb2e72c4efeefd0bdb64f2a3fa14fc105e8b18",
+  "length": 194,
+  "created_on": "2026-11-07",
+  "extractor": {
+    "python": "3.12.4",
+    "packages": {
+      "pdfplumber": "0.11.10",
+      "pdfminer.six": "20260107",
+      "pypdfium2": "5.13.0",
+      "python-docx": "1.2.0",
+      "Pillow": "12.3.0",
+      "pytesseract": "0.3.13"
+    },
+    "extractor_code_sha256": "a2afcf9541d40e6aae1886f5305785007fbc1e6e42427ebc612020777f46449a",
+    "tesseract": "not used"
+  },
+  "text": "Casey Morgan (fictional)\n\nEXPERIENCE\nWeb Developer Intern, Startup B | Jun 2024 - Aug 2024\n- Built pages with React and JavaScript.\n\nEDUCATION\nPursuing B.Tech in Computer Science (expected 2027)"
+}

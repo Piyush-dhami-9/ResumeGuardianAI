@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://resumeguardian.local/schemas/resume-v2.schema.json",
+  "title": "Resume annotation record (schema 2.0): one annotator's labels or the adjudicated reference",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "id", "document", "text_sha256", "record", "skills", "education", "roles", "experience_months", "stated_years"],
+  "properties": {
+    "schema_version": {"$ref": "common-v2.schema.json#/$defs/schemaVersion"},
+    "id": {"$ref": "common.schema.json#/$defs/id"},
+    "document": {"$ref": "resume.schema.json#/properties/document"},
+    "text_sha256": {"$ref": "common-v2.schema.json#/$defs/sha256"},
+    "record": {"$ref": "common-v2.schema.json#/$defs/record"},
+    "skills": {"$ref": "resume.schema.json#/properties/skills"},
+    "education": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["level", "field", "status", "start", "end"],
+        "properties": {
+          "level": {"$ref": "common.schema.json#/$defs/degreeLevel"},
+          "field": {"description": "Field of study using the vocabulary in eval/guidelines.md, or 'Other: <name>'; null if not stated.", "type": ["string", "null"]},
+          "qualification_label": {"description": "The qualification as written, e.g. 'B.Tech', 'PGDM', 'HSC'.", "type": ["string", "null"], "maxLength": 80},
+          "status": {"enum": ["completed", "in_progress"]},
+          "start": {"$ref": "common.schema.json#/$defs/partialDate"},
+          "end": {"$ref": "common.schema.json#/$defs/endDate"},
+          "span": {"$ref": "common.schema.json#/$defs/span"}
+        }
+      }
+    },
+    "roles": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["title", "start", "end", "employment_type", "counts_as_experience"],
+        "properties": {
+          "title": {"type": "string", "minLength": 1, "maxLength": 120},
+          "organization_label": {
+            "description": "Placeholder only (e.g. 'Company A'). Real employer names are not recorded.",
+            "type": ["string", "null"],
+            "pattern": "^(Company|Organisation|Organization|Employer|Client|Agency|Lab|Startup|University|Institute) [A-Z0-9]{1,3}$"
+          },
+          "start": {"$ref": "common.schema.json#/$defs/partialDate"},
+          "end": {"$ref": "common.schema.json#/$defs/endDate"},
+          "employment_type": {"enum": ["full_time", "part_time", "internship", "contract", "freelance", "volunteer", "other"]},
+          "counts_as_experience": {"description": "Whether this role counts toward experience_months under the guidelines.", "type": "boolean"},
+          "span": {"$ref": "common.schema.json#/$defs/span"}
+        }
+      }
+    },
+    "experience_months": {"type": ["integer", "null"], "minimum": 0},
+    "stated_years": {"description": "Years the candidate claims in prose; null when no figure is stated.", "type": ["number", "null"], "minimum": 0},
+    "stated_years_span": {"$ref": "common.schema.json#/$defs/span"}
+  }
+}

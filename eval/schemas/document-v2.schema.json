@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://resumeguardian.local/schemas/document-v2.schema.json",
+  "title": "Per-document provenance, consent, anonymisation and stratification metadata (schema 2.0)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "id", "kind", "document", "provenance", "author_role", "anonymisation", "contains_personal_data", "group_id", "reference_date"],
+  "properties": {
+    "schema_version": {"$ref": "common-v2.schema.json#/$defs/schemaVersion"},
+    "id": {"$ref": "common.schema.json#/$defs/id"},
+    "kind": {"enum": ["resume", "job"]},
+    "document": {"type": "string", "pattern": "^[^/\\\\]+\\.(pdf|docx|txt|png|jpg|jpeg)$"},
+    "provenance": {
+      "description": "illustrative = format demo; synthetic = fictional document written for evaluation; public_licensed = public document whose licence permits this use; consented_anonymised = real document used with explicit consent, anonymised.",
+      "enum": ["illustrative", "synthetic", "public_licensed", "consented_anonymised"]
+    },
+    "source_ref": {"description": "Opaque reference to where the document came from. Never a name or URL identifying a person.", "type": "string", "pattern": "^[A-Za-z0-9._-]{1,64}$"},
+    "licence": {"description": "Required for public_licensed documents.", "type": "string", "minLength": 1, "maxLength": 200},
+    "consent_id": {"description": "Opaque consent-record id (required for consented_anonymised). The mapping to a person is stored outside the dataset.", "type": "string", "pattern": "^[A-Za-z0-9-]{6,40}$"},
+    "author_role": {
+      "description": "Who wrote a synthetic document. 'developer' means the person who writes the extraction rules (a recorded limitation).",
+      "enum": ["non_developer", "developer", "public_source", "candidate", "illustrative"]
+    },
+    "anonymisation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status"],
+      "properties": {
+        "status": {"enum": ["not_applicable", "completed", "pending"]},
+        "checklist_version": {"type": "string", "pattern": "^\\d+\\.\\d+$"},
+        "completed_on": {"$ref": "common-v2.schema.json#/$defs/date"},
+        "completed_by": {"$ref": "common-v2.schema.json#/$defs/personId"}
+      }
+    },
+    "contains_personal_data": {"type": "boolean"},
+    "retention": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["delete_after"],
+      "properties": {"delete_after": {"anyOf": [{"$ref": "common-v2.schema.json#/$defs/date"}, {"type": "null"}]}}
+    },
+    "dev_only": {
+      "description": "Never assign to test: pilot documents, and documents the rule developer has looked at.",
+      "type": "boolean"
+    },
+    "group_id": {
+      "description": "Documents sharing a person, persona, template or posting share a group; a group never spans dev and test.",
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "reference_date": {
+      "description": "Date the document is evaluated as of ('Present', 'expected'): the document's own date where known.",
+      "$ref": "common-v2.schema.json#/$defs/date"
+    },
+    "metadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "job_family": {"enum": ["data_ml", "software", "devops_cloud_security_qa", "career_changer", "non_technical", "hybrid", "other"]},
+        "seniority": {"enum": ["entry", "mid", "senior", "unknown"]},
+        "layout": {"enum": ["single_column", "multi_column", "table", "other"]},
+        "ocr_quality": {"enum": ["none", "clean", "degraded"]},
+        "length_pages": {"type": "integer", "minimum": 1},
+        "challenge_tags": {"type": "array", "items": {"type": "string", "pattern": "^[a-z0-9_]{1,40}$"}, "uniqueItems": true}
+      }
+    }
+  }
+}

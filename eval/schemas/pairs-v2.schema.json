@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://resumeguardian.local/schemas/pairs-v2.schema.json",
+  "title": "Pair design (schema 2.0): which resume-job pairs are rated. Ratings live in ratings/<rater>.json.",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["resume_id", "job_id"],
+    "properties": {
+      "resume_id": {"$ref": "common.schema.json#/$defs/id"},
+      "job_id": {"$ref": "common.schema.json#/$defs/id"},
+      "design_role": {"enum": ["same_family", "adjacent", "unrelated", "other"]}
+    }
+  }
+}

@@ -1,0 +1,9 @@
+Data Analyst (fictional)
+
+Requirements:
+- 2+ years of experience with SQL and Tableau.
+- Bachelor's degree in Statistics or a related field.
+
+Nice to have:
+- Python
+- Advanced SQL tuning is a plus.

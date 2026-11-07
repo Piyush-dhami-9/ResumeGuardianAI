@@ -8,11 +8,15 @@ from __future__ import annotations
 
 import math
 import random
+from collections import Counter
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
+from typing import TypeVar
 
 from scipy.stats import spearmanr
 from sklearn.metrics import cohen_kappa_score
+
+T = TypeVar("T")
 
 
 @dataclass(frozen=True)
@@ -142,3 +146,54 @@ def bootstrap_ci(items: Sequence[object], statistic: Callable[[Sequence[object]]
         return None
     values.sort()
     return values[int(0.025 * len(values))], values[int(0.975 * len(values)) - 1]
+
+
+@dataclass(frozen=True)
+class IntervalEstimate:
+    """A confidence interval with the method used, or None and the reason it was not computed."""
+
+    interval: tuple[float, float] | None
+    method: str
+    note: str
+
+
+def crossed_bootstrap_ci(items: Sequence[T], row_key: Callable[[T], str], col_key: Callable[[T], str],
+                         statistic: Callable[[list[T]], float | None], resamples: int = 1000, seed: int = 0,
+                         min_rows: int = 5, min_cols: int = 3) -> IntervalEstimate:
+    """95% percentile interval for data with two crossed random factors (resumes x jobs).
+
+    Resume-job pairs are not independent: every resume and every job appears in
+    several pairs. Resampling pairs as if independent understates uncertainty.
+    This uses the *pigeonhole* bootstrap (Owen, 2007): resumes and jobs are
+    resampled independently with replacement, and each pair enters a replicate
+    once for every (resume draw, job draw) combination that selects it. The
+    method is known to be conservative (intervals somewhat too wide), which is
+    the safer error for a small evaluation set.
+
+    Returns no interval, with an explanation, when there are too few distinct
+    resumes or jobs for the resampling to mean anything.
+    """
+    method = f"pigeonhole bootstrap over resumes and jobs, {resamples} resamples, seed {seed}, percentile"
+    rows = sorted({row_key(item) for item in items})
+    cols = sorted({col_key(item) for item in items})
+    if len(rows) < min_rows or len(cols) < min_cols:
+        return IntervalEstimate(None, method, (
+            f"not computed: {len(rows)} resumes and {len(cols)} jobs; at least {min_rows} and {min_cols} "
+            "are needed for an interval that reflects shared documents"))
+    rng = random.Random(seed)
+    values: list[float] = []
+    for _ in range(resamples):
+        row_weight = Counter(rng.choice(rows) for _ in rows)
+        col_weight = Counter(rng.choice(cols) for _ in cols)
+        sample = [item for item in items
+                  for _ in range(row_weight[row_key(item)] * col_weight[col_key(item)])]
+        if sample and (value := statistic(sample)) is not None:
+            values.append(value)
+    if len(values) < resamples // 2:
+        return IntervalEstimate(None, method, "not computed: the statistic was undefined in most resamples "
+                                "(too little variation in scores or ratings)")
+    values.sort()
+    interval = (values[int(0.025 * len(values))], values[int(0.975 * len(values)) - 1])
+    return IntervalEstimate(interval, method, (
+        f"{len(rows)} resumes x {len(cols)} jobs; conservative; assumes documents are exchangeable "
+        "within the sampled population, which a purposive sample only approximates"))

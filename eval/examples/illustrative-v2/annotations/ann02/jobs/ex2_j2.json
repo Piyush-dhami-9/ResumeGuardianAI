@@ -1,0 +1,52 @@
+{
+  "schema_version": "2.0",
+  "id": "ex2_j2",
+  "document": "ex2_j2.txt",
+  "text_sha256": "4a6e81aa35f0fae3c4adb61a99ff9d5facf2dcc27229b862933b05b39e2d145c",
+  "record": {
+    "kind": "individual",
+    "annotator": "ann02",
+    "status": "illustrative",
+    "guidelines_version": "2.0",
+    "annotated_on": "2026-11-07",
+    "notes": "Format demonstration written by the framework author. Not ground truth."
+  },
+  "skills": [
+    {
+      "skill": "PyTorch",
+      "surface": "PyTorch",
+      "span": [
+        50,
+        57
+      ],
+      "importance": "required",
+      "core": true
+    },
+    {
+      "skill": "Docker",
+      "surface": "Docker",
+      "span": [
+        62,
+        68
+      ],
+      "importance": "required",
+      "core": true
+    }
+  ],
+  "education_requirement": {
+    "required_levels": [],
+    "preferred_levels": [
+      "Master"
+    ],
+    "no_degree_required": false,
+    "fields": [],
+    "related_field_accepted": false,
+    "equivalent_experience_accepted": false
+  },
+  "min_years": 3,
+  "min_years_span": [
+    70,
+    78
+  ],
+  "min_years_preferred": null
+}

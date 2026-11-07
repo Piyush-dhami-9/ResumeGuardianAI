@@ -1,0 +1,24 @@
+{
+  "snapshot_format": "1.0",
+  "id": "ex2_r3",
+  "folder": "resumes",
+  "document": "ex2_r3.txt",
+  "document_sha256": "10d4330a742becff703e753f874664ecd6e28699d6d43e92be6cde8ad75993cd",
+  "text_sha256": "ebd9b5d803eca074155c68f54c3d058b2907cf3ab8f6d963c77026e9dcbeef97",
+  "length": 220,
+  "created_on": "2026-11-07",
+  "extractor": {
+    "python": "3.12.4",
+    "packages": {
+      "pdfplumber": "0.11.10",
+      "pdfminer.six": "20260107",
+      "pypdfium2": "5.13.0",
+      "python-docx": "1.2.0",
+      "Pillow": "12.3.0",
+      "pytesseract": "0.3.13"
+    },
+    "extractor_code_sha256": "a2afcf9541d40e6aae1886f5305785007fbc1e6e42427ebc612020777f46449a",
+    "tesseract": "not used"
+  },
+  "text": "Riley Chen (fictional)\n\nSUMMARY\nMachine learning engineer.\n\nEXPERIENCE\nML Engineer, Company C | Jan 2021 - Present\n- Trained PyTorch models and deployed them with Docker.\n\nEDUCATION\nM.Sc. in Computer Science, 2019 - 2020"
+}

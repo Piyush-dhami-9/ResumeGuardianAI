@@ -1,0 +1,22 @@
+{
+  "schema_version": "2.0",
+  "id": "ex2_r1",
+  "kind": "resume",
+  "document": "ex2_r1.txt",
+  "provenance": "illustrative",
+  "author_role": "illustrative",
+  "anonymisation": {
+    "status": "not_applicable"
+  },
+  "contains_personal_data": false,
+  "group_id": "g_ex2_r1",
+  "reference_date": "2026-11-07",
+  "metadata": {
+    "job_family": "data_ml",
+    "seniority": "mid",
+    "layout": "single_column",
+    "ocr_quality": "none",
+    "length_pages": 1,
+    "challenge_tags": []
+  }
+}

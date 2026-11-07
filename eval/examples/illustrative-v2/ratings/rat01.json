@@ -1,0 +1,52 @@
+{
+  "schema_version": "2.0",
+  "rater": "rat01",
+  "status": "illustrative",
+  "guidelines_version": "2.0",
+  "rated_on": "2026-11-07",
+  "blind_confirmed": true,
+  "ratings": [
+    {
+      "resume_id": "ex2_r1",
+      "job_id": "ex2_j1",
+      "overall": 3,
+      "skill_alignment": 2,
+      "education_alignment": 2,
+      "experience_alignment": 2,
+      "confidence": "high",
+      "rationale": "Illustrative: required SQL and Tableau present.",
+      "evidence": [
+        {
+          "document": "resume",
+          "span": [
+            204,
+            222
+          ],
+          "quote": "Tableau dashboards"
+        }
+      ]
+    },
+    {
+      "resume_id": "ex2_r2",
+      "job_id": "ex2_j1",
+      "overall": 0,
+      "skill_alignment": 0,
+      "education_alignment": 1,
+      "experience_alignment": 0,
+      "confidence": "medium",
+      "rationale": "Illustrative: web internship, no SQL or Tableau.",
+      "evidence": []
+    },
+    {
+      "resume_id": "ex2_r3",
+      "job_id": "ex2_j2",
+      "overall": 4,
+      "skill_alignment": 2,
+      "education_alignment": 2,
+      "experience_alignment": 2,
+      "confidence": "high",
+      "rationale": "Illustrative: PyTorch and Docker, 5+ years.",
+      "evidence": []
+    }
+  ]
+}

@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://resumeguardian.local/schemas/common-v2.schema.json",
+  "title": "Shared definitions for schema version 2.0 (independent annotation records)",
+  "$defs": {
+    "schemaVersion": {"const": "2.0"},
+    "personId": {
+      "description": "Pseudonymous id of an annotator, rater or adjudicator (e.g. ann01, rat02, adj01). Never a name, initials or email address.",
+      "type": "string",
+      "pattern": "^[a-z]{1,8}[0-9]{2,4}$"
+    },
+    "date": {"type": "string", "format": "date", "pattern": "^\\d{4}-\\d{2}-\\d{2}$"},
+    "guidelinesVersion": {"type": "string", "pattern": "^\\d+\\.\\d+$"},
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "freeText": {
+      "description": "Short free text. Must not contain names, contact details or other personal information.",
+      "type": "string",
+      "maxLength": 2000
+    },
+    "alignment": {
+      "description": "0 = not met, 1 = partly met, 2 = met, null = not applicable (the job states no requirement for this area).",
+      "type": ["integer", "null"],
+      "minimum": 0,
+      "maximum": 2
+    },
+    "overall": {"description": "Overall relevance on the 0-4 scale defined in eval/guidelines.md.", "type": "integer", "minimum": 0, "maximum": 4},
+    "confidence": {"enum": ["low", "medium", "high"]},
+    "individualRecord": {
+      "description": "One annotator's independent labels.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "annotator", "status", "guidelines_version", "annotated_on"],
+      "properties": {
+        "kind": {"const": "individual"},
+        "annotator": {"$ref": "#/$defs/personId"},
+        "status": {
+          "description": "draft = still being written (never used as reference); submitted = final and immutable; illustrative = format demo only.",
+          "enum": ["draft", "submitted", "illustrative"]
+        },
+        "guidelines_version": {"$ref": "#/$defs/guidelinesVersion"},
+        "annotated_on": {"$ref": "#/$defs/date"},
+        "notes": {"$ref": "#/$defs/freeText"}
+      }
+    },
+    "decision": {
+      "description": "One resolved disagreement.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["field", "values", "resolution", "rationale"],
+      "properties": {
+        "field": {"description": "What was disputed, e.g. 'skills/Kubernetes/context' or 'experience_months'.", "type": "string", "minLength": 1},
+        "values": {"description": "Each annotator's value, keyed by annotator id.", "type": "object", "propertyNames": {"$ref": "#/$defs/personId"}},
+        "resolution": {"description": "The adjudicated value (any JSON value)."},
+        "rationale": {"type": "string", "minLength": 1, "maxLength": 2000},
+        "evidence_span": {"$ref": "common.schema.json#/$defs/span"},
+        "override": {"description": "True when the adjudicator changed a value both annotators agreed on.", "type": "boolean"}
+      }
+    },
+    "adjudicatedRecord": {
+      "description": "The reference record produced by adjudicating two or more submitted individual records.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "adjudicator", "status", "guidelines_version", "adjudicated_on", "sources", "decisions"],
+      "properties": {
+        "kind": {"const": "adjudicated"},
+        "adjudicator": {"$ref": "#/$defs/personId"},
+        "status": {"enum": ["adjudicated", "illustrative"]},
+        "guidelines_version": {"$ref": "#/$defs/guidelinesVersion"},
+        "adjudicated_on": {"$ref": "#/$defs/date"},
+        "sources": {
+          "description": "The individual records that were adjudicated, with the SHA-256 of each file at adjudication time.",
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["annotator", "sha256"],
+            "properties": {"annotator": {"$ref": "#/$defs/personId"}, "sha256": {"$ref": "#/$defs/sha256"}}
+          }
+        },
+        "decisions": {"type": "array", "items": {"$ref": "#/$defs/decision"}},
+        "notes": {"$ref": "#/$defs/freeText"}
+      }
+    },
+    "record": {"oneOf": [{"$ref": "#/$defs/individualRecord"}, {"$ref": "#/$defs/adjudicatedRecord"}]}
+  }
+}

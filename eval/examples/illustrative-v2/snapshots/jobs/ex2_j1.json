@@ -1,0 +1,24 @@
+{
+  "snapshot_format": "1.0",
+  "id": "ex2_j1",
+  "folder": "jobs",
+  "document": "ex2_j1.txt",
+  "document_sha256": "bf56b7788e20bb15a61cff492fe8d1e768ae3e702d0ba3709e5ad08b6ec53507",
+  "text_sha256": "4804e1c02d5ca67ea09f13e31715740dd5b4c7d633823b3302bfbc0ff14a5182",
+  "length": 197,
+  "created_on": "2026-11-07",
+  "extractor": {
+    "python": "3.12.4",
+    "packages": {
+      "pdfplumber": "0.11.10",
+      "pdfminer.six": "20260107",
+      "pypdfium2": "5.13.0",
+      "python-docx": "1.2.0",
+      "Pillow": "12.3.0",
+      "pytesseract": "0.3.13"
+    },
+    "extractor_code_sha256": "a2afcf9541d40e6aae1886f5305785007fbc1e6e42427ebc612020777f46449a",
+    "tesseract": "not used"
+  },
+  "text": "Data Analyst (fictional)\n\nRequirements:\n- 2+ years of experience with SQL and Tableau.\n- Bachelor's degree in Statistics or a related field.\n\nNice to have:\n- Python\n- Advanced SQL tuning is a plus."
+}

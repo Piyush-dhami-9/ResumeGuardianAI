@@ -1,0 +1,79 @@
+{
+  "schema_version": "2.0",
+  "name": "illustrative-example-v2",
+  "version": "1.0",
+  "provenance": "illustrative",
+  "contains_personal_data": false,
+  "guidelines_version": "2.0",
+  "description": "Tiny FICTIONAL dataset demonstrating schema 2.0: two independent annotators per document, two raters per pair, adjudication records and a frozen test split. Labels are NOT ground truth and metrics are NOT accuracy measurements.",
+  "people": [
+    {
+      "id": "ann01",
+      "roles": [
+        "resume_annotator",
+        "job_annotator"
+      ]
+    },
+    {
+      "id": "ann02",
+      "roles": [
+        "resume_annotator",
+        "job_annotator"
+      ]
+    },
+    {
+      "id": "rat01",
+      "roles": [
+        "pair_rater"
+      ]
+    },
+    {
+      "id": "rat02",
+      "roles": [
+        "pair_rater"
+      ]
+    },
+    {
+      "id": "adj01",
+      "roles": [
+        "adjudicator"
+      ]
+    },
+    {
+      "id": "own01",
+      "roles": [
+        "test_authorizer"
+      ]
+    }
+  ],
+  "requirements": {
+    "resume_annotators": 2,
+    "job_annotators": 2,
+    "pair_raters": 2
+  },
+  "split_procedure": {
+    "method": "manual (illustrative)",
+    "seed": null
+  },
+  "splits": {
+    "dev": {
+      "resumes": [
+        "ex2_r1",
+        "ex2_r2"
+      ],
+      "jobs": [
+        "ex2_j1"
+      ]
+    },
+    "test": {
+      "resumes": [
+        "ex2_r3"
+      ],
+      "jobs": [
+        "ex2_j2"
+      ],
+      "frozen": true,
+      "sha256": "377fdd6b7136ff643c2136e878ed1dd97634b2e00a6770e910d61aadbb873a99"
+    }
+  }
+}

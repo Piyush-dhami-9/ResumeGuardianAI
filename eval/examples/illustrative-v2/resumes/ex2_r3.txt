@@ -1,0 +1,11 @@
+Riley Chen (fictional)
+
+SUMMARY
+Machine learning engineer.
+
+EXPERIENCE
+ML Engineer, Company C | Jan 2021 - Present
+- Trained PyTorch models and deployed them with Docker.
+
+EDUCATION
+M.Sc. in Computer Science, 2019 - 2020

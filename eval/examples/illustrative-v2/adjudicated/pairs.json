@@ -1,0 +1,74 @@
+[
+  {
+    "resume_id": "ex2_r1",
+    "job_id": "ex2_j1",
+    "status": "illustrative",
+    "overall": 3,
+    "skill_alignment": 2,
+    "education_alignment": 2,
+    "experience_alignment": 2,
+    "method": "unanimous",
+    "rationale": "Illustrative: both raters gave 3.",
+    "adjudicator": "adj01",
+    "adjudicated_on": "2026-11-07",
+    "guidelines_version": "2.0",
+    "sources": [
+      {
+        "rater": "rat01",
+        "sha256": "30e765fc2435fc30adbfd318b784fa3680c65b2f276b4b1a6a80b62d77687bd4"
+      },
+      {
+        "rater": "rat02",
+        "sha256": "95a190680aef2303d369eef66b77b60076be16b7c90ae5023e59838e21b0dd18"
+      }
+    ]
+  },
+  {
+    "resume_id": "ex2_r2",
+    "job_id": "ex2_j1",
+    "status": "illustrative",
+    "overall": 1,
+    "skill_alignment": 0,
+    "education_alignment": 1,
+    "experience_alignment": 0,
+    "method": "adjudicator_choice",
+    "rationale": "Illustrative: anchor 1, a few transferable skills.",
+    "adjudicator": "adj01",
+    "adjudicated_on": "2026-11-07",
+    "guidelines_version": "2.0",
+    "sources": [
+      {
+        "rater": "rat01",
+        "sha256": "318b19237a3436fa4fa20f6a082fe047e42b01817e3585cf1d2f7735b3b10171"
+      },
+      {
+        "rater": "rat02",
+        "sha256": "b286a4c09dc7ed107a3fd1bd64f0af475f722576f5da3dfc3d3d4d4d63d2a872"
+      }
+    ]
+  },
+  {
+    "resume_id": "ex2_r3",
+    "job_id": "ex2_j2",
+    "status": "illustrative",
+    "overall": 4,
+    "skill_alignment": 2,
+    "education_alignment": 2,
+    "experience_alignment": 2,
+    "method": "adjudicator_choice",
+    "rationale": "Illustrative: all core requirements and years met (anchor 4).",
+    "adjudicator": "adj01",
+    "adjudicated_on": "2026-11-07",
+    "guidelines_version": "2.0",
+    "sources": [
+      {
+        "rater": "rat01",
+        "sha256": "6fcba1f150c8a7fb968b143bbe619a3f26f10493901cb2de7f08721c6a56cf65"
+      },
+      {
+        "rater": "rat02",
+        "sha256": "3271a0520b9ae74fb4722fe0894f2a7c02170d299f300752041310765ec93fe3"
+      }
+    ]
+  }
+]

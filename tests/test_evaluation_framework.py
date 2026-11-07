@@ -188,11 +188,27 @@ def test_dev_metrics_only_use_dev_documents() -> None:
 def test_evidence_level(copy: Path, monkeypatch: pytest.MonkeyPatch, status: str, level: str) -> None:
     monkeypatch.setattr(ds, "is_git_ignored", lambda _: True)
     edit(copy / "manifest.json", lambda d: d.update(provenance="synthetic"))
+    # Statuses claiming independent double annotation must list two annotators (Phase 5.2B, H4).
+    annotators = ["ann-a", "ann-b"] if status in ("double", "adjudicated") else ["ann-a"]
     for path in [*(copy / "resumes").glob("*.json"), *(copy / "jobs").glob("*.json")]:
-        edit(path, lambda d: d["annotation"].update(status=status))
+        edit(path, lambda d: d["annotation"].update(status=status, annotators=annotators))
     dataset, report = ds.load_dataset(copy)
     assert dataset is not None
     assert evidence_level(dataset, "dev")[0] == level
+
+
+@pytest.mark.parametrize("status", ["double", "adjudicated"])
+def test_double_claim_with_one_annotator_is_rejected(copy: Path, monkeypatch: pytest.MonkeyPatch,
+                                                     status: str) -> None:
+    """A record may not claim independent double annotation with a single annotator (H4)."""
+    monkeypatch.setattr(ds, "is_git_ignored", lambda _: True)
+    edit(copy / "manifest.json", lambda d: d.update(provenance="synthetic"))
+    for path in [*(copy / "resumes").glob("*.json"), *(copy / "jobs").glob("*.json")]:
+        edit(path, lambda d: d["annotation"].update(status=status, annotators=["ann-a"]))
+    dataset, report = ds.load_dataset(copy)
+    assert dataset is not None
+    assert any(f"status '{status}' requires at least 2 independent annotators" in e for e in report.errors)
+    assert evidence_level(dataset, "dev")[0] == "preliminary"
 
 
 # --------------------------------------------------------------------------- #
@@ -274,8 +290,11 @@ class _FrozenClock:
 
 
 def _stable(result: dict[str, Any]) -> dict[str, Any]:
-    """Drop the run timestamp: the only field that legitimately varies per run."""
-    return {**result, "meta": {k: v for k, v in result["meta"].items() if k != "generated_at"}}
+    """Drop the run timestamp and the random run id: the only fields that legitimately vary per run."""
+    meta = {k: v for k, v in result["meta"].items() if k != "generated_at"}
+    if "held_out_run" in meta:
+        meta["held_out_run"] = {k: v for k, v in meta["held_out_run"].items() if k != "run_id"}
+    return {**result, "meta": meta}
 
 
 @pytest.mark.parametrize("split", ["dev", "test"])

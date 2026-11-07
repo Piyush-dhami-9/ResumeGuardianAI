@@ -1,0 +1,70 @@
+{
+  "schema_version": "2.0",
+  "id": "ex2_j1",
+  "document": "ex2_j1.txt",
+  "text_sha256": "4804e1c02d5ca67ea09f13e31715740dd5b4c7d633823b3302bfbc0ff14a5182",
+  "record": {
+    "kind": "individual",
+    "annotator": "ann02",
+    "status": "illustrative",
+    "guidelines_version": "2.0",
+    "annotated_on": "2026-11-07",
+    "notes": "Format demonstration written by the framework author. Not ground truth."
+  },
+  "skills": [
+    {
+      "skill": "SQL",
+      "surface": "SQL",
+      "span": [
+        70,
+        73
+      ],
+      "importance": "required"
+    },
+    {
+      "skill": "Tableau",
+      "surface": "Tableau",
+      "span": [
+        78,
+        85
+      ],
+      "importance": "required"
+    },
+    {
+      "skill": "Python",
+      "surface": "Python",
+      "span": [
+        158,
+        164
+      ],
+      "importance": "preferred"
+    },
+    {
+      "skill": "SQL",
+      "surface": "SQL",
+      "span": [
+        176,
+        179
+      ],
+      "importance": "preferred"
+    }
+  ],
+  "education_requirement": {
+    "required_levels": [
+      "Bachelor"
+    ],
+    "preferred_levels": [],
+    "no_degree_required": false,
+    "fields": [
+      "Statistics"
+    ],
+    "related_field_accepted": false,
+    "equivalent_experience_accepted": false
+  },
+  "min_years": 2,
+  "min_years_span": [
+    42,
+    50
+  ],
+  "min_years_preferred": null
+}

@@ -1,0 +1,17 @@
+[
+  {
+    "resume_id": "ex2_r1",
+    "job_id": "ex2_j1",
+    "design_role": "same_family"
+  },
+  {
+    "resume_id": "ex2_r2",
+    "job_id": "ex2_j1",
+    "design_role": "unrelated"
+  },
+  {
+    "resume_id": "ex2_r3",
+    "job_id": "ex2_j2",
+    "design_role": "same_family"
+  }
+]

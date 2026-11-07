@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://resumeguardian.local/schemas/job-v2.schema.json",
+  "title": "Job description annotation record (schema 2.0): one annotator's labels or the adjudicated reference",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "id", "document", "text_sha256", "record", "skills", "education_requirement", "min_years", "min_years_preferred"],
+  "properties": {
+    "schema_version": {"$ref": "common-v2.schema.json#/$defs/schemaVersion"},
+    "id": {"$ref": "common.schema.json#/$defs/id"},
+    "document": {"$ref": "job.schema.json#/properties/document"},
+    "text_sha256": {"$ref": "common-v2.schema.json#/$defs/sha256"},
+    "record": {"$ref": "common-v2.schema.json#/$defs/record"},
+    "skills": {
+      "description": "Every mention, each with its own importance. Per-skill importance is derived: any required mention -> required; else any preferred -> preferred; else negated.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["skill", "surface", "span", "importance"],
+        "properties": {
+          "skill": {"type": "string", "minLength": 1},
+          "surface": {"type": "string", "minLength": 1},
+          "span": {"$ref": "common.schema.json#/$defs/span"},
+          "importance": {"enum": ["required", "preferred", "negated"]},
+          "core": {"description": "Role-defining required skill (used by the rating anchors).", "type": "boolean"}
+        }
+      }
+    },
+    "education_requirement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["required_levels", "preferred_levels", "no_degree_required", "fields", "related_field_accepted", "equivalent_experience_accepted"],
+      "properties": {
+        "required_levels": {"$ref": "job.schema.json#/properties/education_requirement/properties/required_levels"},
+        "preferred_levels": {"$ref": "job.schema.json#/properties/education_requirement/properties/preferred_levels"},
+        "no_degree_required": {"type": "boolean"},
+        "fields": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+        "related_field_accepted": {"type": "boolean"},
+        "equivalent_experience_accepted": {"type": "boolean"}
+      }
+    },
+    "min_years": {"description": "Overall minimum years required; null if not stated.", "type": ["number", "null"], "minimum": 0},
+    "min_years_span": {"$ref": "common.schema.json#/$defs/span"},
+    "min_years_preferred": {"description": "Years stated only as preferred; null if none.", "type": ["number", "null"], "minimum": 0}
+  }
+}
