@@ -15,7 +15,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
-from scripts.evaluation import agreement, audit, decisions, heldout, snapshots
+from scripts.evaluation import agreement, audit, decisions, durations, heldout, snapshots
 from scripts.evaluation import metrics as m
 from scripts.evaluation.dataset import (
     PROJECT_ROOT,
@@ -548,6 +548,8 @@ def evaluate(dataset: Dataset, split: str = "dev", allow_test: bool = False, *, 
             "scores": rated,
         },
         "errors": errors,
+        # supplementary metadata (D16): computed beside the metrics, never from or into them
+        "duration_coverage": durations.coverage(dataset, split),
     }
     if held_out is not None:
         # Recorded only once the evaluation has succeeded: a run that crashed showed no numbers.

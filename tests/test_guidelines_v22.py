@@ -56,10 +56,24 @@ def test_v21_is_preserved_byte_for_byte() -> None:
     assert "[`guidelines-v2.1.md`](guidelines-v2.1.md)" in CURRENT.split("\n## 0.", 1)[0]
 
 
+#: The one §0 sentence changed after 2.2 was drafted, by the owner's implementation direction of
+#: 2026-11-10 (Q5): duration_minutes is optional under every version. D16 stays Pending.
+D16_V21 = ("divide the batch time evenly, and record at least 1. Import and validation refuse a submitted\n"
+           "  2.1 record without it.")
+D16_NOW = ("divide the batch time evenly, and record at least 1. The field is optional under every\n"
+           "  guidelines version: leave it `null` if you did not time an item, never 0. A missing duration\n"
+           "  does not invalidate a submission.")
+
+
 def test_sections_outside_the_directions_are_unchanged() -> None:
-    # sections 0-5 (including the §3 level table, D7c) and 7 are word for word as in 2.1
+    # sections 0-5 (including the §3 level table, D7c) and 7 are word for word as in 2.1,
+    # apart from the single D16 duration sentence in §0
     for start, end in (("\n## 0.", "\n## 6."), ("\n## 7.", "\n## 8.")):
-        assert section(CURRENT, start, end) == section(V21, start, end), start
+        expected = section(V21, start, end)
+        if start == "\n## 0.":
+            assert expected.count(D16_V21) == 1
+            expected = expected.replace(D16_V21, D16_NOW)
+        assert section(CURRENT, start, end) == expected, start
     # §6.4 and the pilot protocol bullets of §8 are unchanged; §8.1 is new
     assert section(CURRENT, "\n### 6.4", "\n## 7.") == section(V21, "\n### 6.4", "\n## 7.")
     assert section(CURRENT, "\n## 8.", "\n### 8.1") == section(V21, "\n## 8.", "\n## Changes")

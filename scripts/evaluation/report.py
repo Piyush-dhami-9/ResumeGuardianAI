@@ -83,6 +83,30 @@ def _agreement(result: dict[str, Any]) -> list[str]:
     return lines
 
 
+def _duration_coverage(result: dict[str, Any]) -> list[str]:
+    """The supplementary duration-coverage section (D16); it has no bearing on any figure above."""
+    coverage = result.get("duration_coverage")
+    if not coverage:
+        return []
+
+    def row(label: str, c: dict[str, Any]) -> str:
+        percent = "n/a" if c["coverage_percent"] is None else f"{c['coverage_percent']:.2f} %"
+        return (f"| {label} | {c['eligible']} | {c['recorded']} | {c['missing']} | {c['omitted']} | "
+                f"{c['explicit_null']} | {percent} |")
+
+    lines = ["", "## Duration coverage (supplementary metadata)", "", f"> {coverage['note']}", "",
+             "| Records | Eligible | Recorded | Missing | Omitted | Explicit null | Coverage |",
+             "| --- | --- | --- | --- | --- | --- | --- |"]
+    for key, label in (("individual_annotations", "Individual annotations"), ("pair_ratings", "Pair ratings"),
+                       ("adjudications", "Adjudications")):
+        lines.append(row(f"**{label}**", coverage[key]))
+        lines += [row(f"{label}, guidelines {version}", c)
+                  for version, c in coverage[key]["by_guidelines_version"].items()]
+    lines += ["", "Missing = omitted + explicit null; nothing is filled in. Coverage = recorded / eligible. "
+                  "Eligible records are the valid records loaded for this split."]
+    return lines
+
+
 def render_markdown(result: dict[str, Any]) -> str:
     """Build the Markdown report for one evaluation run."""
     meta, rs, js = result["meta"], result["resume_skills"], result["job_skills"]
@@ -185,6 +209,7 @@ def render_markdown(result: dict[str, Any]) -> str:
                   "| Component | Pairs | Spearman ρ |", "| --- | --- | --- |"]
         lines += [f"| {k} | {v['n']} | {_fmt(v['spearman'])} |" for k, v in components.items()]
     lines += _agreement(result)
+    lines += _duration_coverage(result)
     lines += ["", "## Error analysis", ""]
     for category, items in result["errors"].items():
         lines.append(f"### {category.replace('_', ' ').title()} ({len(items)})")

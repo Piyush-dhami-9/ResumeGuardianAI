@@ -11,6 +11,7 @@ eval/
   guidelines-v2.1.md        # v2.1, preserved unchanged for records annotated under it
   guidelines-v2.0.md        # v2.0, preserved unchanged for records annotated under it
   guidelines-v1.0.md        # v1.0, preserved unchanged for records annotated under it
+  ERRATA.md                 # dated corrections to preserved versions; they take precedence over the preserved text
   DATA_POLICY.md            # consent, anonymisation, retention and deletion
   DECISIONS.md              # provisional rules and defaults awaiting project-owner approval
   schemas/                  # JSON Schemas (draft 2020-12)
@@ -258,13 +259,34 @@ Reports built with guidelines 2.0 or later list the decisions still pending.
 
 ## Guidelines 2.1
 
-Guidelines 2.1 (the synthetic-pilot draft) keep schema 2.0 and add rules that validation checks
-**only for records that declare `guidelines_version` 2.1 or later**:
+Guidelines 2.1 (the synthetic-pilot draft) keep schema 2.0 and add the following **only for
+records that declare `guidelines_version` 2.1 or later**:
 
-* **Duration (D16):** a submitted individual record needs `record.duration_minutes`, and each
-  rating in a submitted ratings file needs `duration_minutes` (whole minutes, 1–480). Packet
-  import refuses them otherwise. 2.1 packets contain the field, set to `null`. Adjudications may
-  record it.
+* **Duration (D16):** 2.1 packets contain an optional `duration_minutes` field, set to `null`
+  (`record.duration_minutes` on individual records, and one per rating). Adjudications may record
+  it too. The field is **optional under every guidelines version**, including 2.0 and 2.1: a
+  missing or `null` duration never makes validation or packet import refuse a record. A recorded
+  value is whole minutes from 1 to 480, so 0 is rejected rather than read as "missing". Duration
+  is supplementary metadata: it is never used in scoring, labels, agreement, thresholds or
+  acceptance. This follows the owner's implementation direction of 2026-11-10 (Q5); D16 stays
+  Pending. **Erratum E1 in [`ERRATA.md`](ERRATA.md) supersedes the sentence of the preserved
+  `guidelines-v2.1.md` that made the field required**, and takes precedence over it for
+  validation, import and reporting. Every report has a "Duration coverage (supplementary
+  metadata)" section (`duration_coverage` in the JSON report) that counts, separately for
+  individual annotations, pair ratings and adjudications, the eligible valid records, those with a
+  recorded duration, and those where it is omitted or `null`, with the coverage percentage
+  (n/a when nothing is eligible) and a breakdown per guidelines version.
+  * **Dataset-wide coverage.** Each report covers one split, and its coverage is calculated
+    independently: recorded / eligible × 100 for that split. Eligible records include those whose
+    duration is omitted or `null`; records that fail validation are never eligible. For a
+    dataset-wide figure, add the dev and test **counts** first, then recalculate:
+    coverage = (dev recorded + test recorded) / (dev eligible + test eligible) × 100. Never add
+    the split percentages. Their simple average is valid only when both splits have the same
+    number of eligible records. The same rule applies to each category and guidelines-version row.
+    *Fictional example:* dev has 6 eligible pair ratings, 3 recorded (50.00 %); test has 2
+    eligible, 2 recorded (100.00 %). Dataset-wide coverage is (3 + 2) / (6 + 2) × 100 =
+    62.50 %, not 150 % (the sum) or 75 % (the average). A split with nothing eligible (n/a)
+    adds 0 to both counts.
 * **Disagreement log (D19):** an adjudicated document record of a non-illustrative dataset needs a
   `record_disagreements` entry in `audit.jsonl` for the same source hashes, written by
   `adjudication-template`.

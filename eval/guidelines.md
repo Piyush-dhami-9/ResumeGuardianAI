@@ -4,6 +4,9 @@ For schema 2.0 datasets. Earlier versions are preserved unchanged: version 2.1 i
 [`guidelines-v2.1.md`](guidelines-v2.1.md), version 2.0 in [`guidelines-v2.0.md`](guidelines-v2.0.md)
 and version 1.0 in [`guidelines-v1.0.md`](guidelines-v1.0.md). Records keep the
 `guidelines_version` they were annotated under. What changed from 2.1 is listed at the end.
+Corrections to preserved versions are in [`ERRATA.md`](ERRATA.md); they take precedence over the
+preserved text for current validation, import and reporting (E1: `duration_minutes` is optional
+under every version, including 2.1).
 
 Rules marked **(provisional, D…)** are the defaults drafted for the synthetic pilot, many of them
 proposed by the project owner. They are **not approved policy** until the project owner records
@@ -25,8 +28,9 @@ gets a new guidelines version.
 * **Record your time (provisional, D16).** Every item has a `duration_minutes` field: the whole
   minutes you spent on that item, from opening it to submitting it, including reading and
   checking but not breaks. For pair ratings, record it per pair. If you timed a batch of pairs,
-  divide the batch time evenly, and record at least 1. Import and validation refuse a submitted
-  2.1 record without it.
+  divide the batch time evenly, and record at least 1. The field is optional under every
+  guidelines version: leave it `null` if you did not time an item, never 0. A missing duration
+  does not invalidate a submission.
 * **Synthetic documents (provisional, D18).** The person who writes the synthetic documents does
   not annotate, rate or adjudicate them, and is not the rule developer.
 
@@ -461,6 +465,11 @@ submitted records of each item, before adjudication.
 The changes from v2.0 to v2.1 are listed at the end of [`guidelines-v2.1.md`](guidelines-v2.1.md).
 Every rule below follows a project-owner direction and stays provisional. None is approved.
 
+* Section 0, D16: `duration_minutes` is optional under every guidelines version, including 2.1.
+  A missing duration is `null` or absent, never 0, and does not invalidate a submission
+  (owner implementation direction of 2026-11-10, Q5). The 2.1 text said import and validation
+  refuse a submitted 2.1 record without it; that no longer applies (erratum E1 in
+  [`ERRATA.md`](ERRATA.md)). D16 stays Pending.
 * Section 6.1: the count of other required skills is defined (D7g). It includes responsibility-only
   skills, counts each distinct canonical skill once, and excludes core, preferred and negated
   skills. Core skills stay a separate condition. The score thresholds in §6.2 are unchanged.

@@ -24,7 +24,9 @@ Phase 5.2C policy reconciliation and resolved further review issues. They are re
 "Phase 5.2C owner clarifications (2026-11-09)" below. Each is an *Owner direction — Pending*, **not
 an approval**: no status changes because of them, and none is yet drafted into the guidelines,
 schemas or code. The exception is the D23 eligibility and missing-value policy at the end of that
-section, which the owner approved on 2026-11-10 as an amendment to D23.
+section, which the owner approved on 2026-11-10 as an amendment to D23. Q5 (duration) was also
+implemented on 2026-11-10, under a separate owner implementation direction; it stays an *Owner
+direction — Pending*, and D16 stays `Pending`.
 
 **How to record a decision**
 
@@ -86,7 +88,7 @@ the project owner and amended by the owner on 2026-11-10.
 | D13 | Text snapshots required before freezing | Required for every test document (schema 2.0); warned otherwise | `freeze-test` | real data | — | Pending |
 | D14 | Who may authorize held-out test runs and grants | Anyone given the `test_authorizer` role in the manifest | `heldout.py`, manifest | real data | D1 | Pending |
 | D15 | Pilot composition | *Owner proposal:* 10 fictional resumes, 5 fictional job descriptions, 30 pairs (about 3 same-family, 2 adjacent, 1 unrelated per job), all `dev_only`; separate practice documents for training | guidelines §8 | pilot | D1, D4 | Pending |
-| D16 | Recording annotation time | *Owner proposal:* `duration_minutes` per annotator and item, required on submitted records and ratings under guidelines 2.1 | `common-v2`, `ratings-v2`, `dataset.py`, `workflow.py` | pilot | D5 | Pending |
+| D16 | Recording annotation time | *Owner proposal:* `duration_minutes` per annotator and item, required on submitted records and ratings under guidelines 2.1. As implemented since 2026-11-10 (owner implementation direction, Q5): optional under every guidelines version; a missing value is `null` or absent, never 0, and invalidates nothing | `common-v2`, `ratings-v2`, `dataset.py`, `workflow.py` | pilot | D5 | Pending |
 | D17 | Pilot reference date | **Decision: `2026-11-08`**, one fixed reference date for every synthetic pilot document and annotation. Basis: explicit project-owner approval | document `reference_date`, guidelines §1, §8 | pilot | — | Approved 2026-11-08 (owner) |
 | D18 | Synthetic document creator independence | *Owner proposal:* a creator who is not the developer and does not annotate, rate or adjudicate the documents they write, working to a written brief | guidelines §0, §8 | pilot | D1, D2 | Pending |
 | D19 | Recording disagreements before adjudication | *Owner proposal:* `adjudication-template` and `pair-adjudication-template` log the disagreement list in `audit.jsonl`; under 2.1 an adjudicated document needs that log entry; every adjudicated record must resolve every disagreement between its sources | `workflow.py`, `dataset.py` | pilot | D9 | Pending |
@@ -127,9 +129,11 @@ an amendment to D23. Each pending item records the
 policy the project owner intends; it is **not an approval**, and it authorizes no change to the
 guidelines, schemas, code, tests or data. No decision status changes because of it. The only
 approval given on 2026-11-09 is D23 (see its review). Where a direction differs from the "Default in
-guidelines 2.2 (draft)" column of the register (for example D1, D7d, D7i, D11a, D11d, D16, and the
+guidelines 2.2 (draft)" column of the register (for example D1, D7d, D7i, D11a, D11d, and the
 deletion procedure in `DATA_POLICY.md` §7), that column still describes guidelines 2.2 until the
-direction is drafted into a new guidelines version and approved.
+direction is drafted into a new guidelines version and approved. Q5 is the exception: on
+2026-11-10 the owner directed that it be implemented, so the code, the schema description, the
+guidelines 2.2 draft and the D16 entries already follow it. That is not an approval of D16.
 
 ### Q1. Ongoing-month experience (D17, D7e)
 
@@ -172,6 +176,14 @@ disagreement.
 * Historical values are not invented and existing records are not altered.
 * Duration is supplementary metadata. It cannot affect scores, labels or thresholds.
 * Reports state the duration coverage.
+
+*Implemented 2026-11-10* under the owner's implementation direction: validation and packet import
+no longer require `duration_minutes` under any guidelines version, and the schema description,
+the guidelines 2.2 draft and `eval/README.md` say so. A recorded value stays whole minutes from 1
+to 480, so 0 is rejected rather than read as missing. Erratum E1 in [`ERRATA.md`](ERRATA.md)
+supersedes the sentence of the preserved `guidelines-v2.1.md` that made the field required, and
+every evaluation report now states the duration coverage of individual annotations, pair ratings
+and adjudications as supplementary metadata. This is not an approval: D16 stays `Pending`.
 
 ### Q6. Developer adjudication (D1)
 
@@ -677,8 +689,12 @@ separate practice documents for training. *Depends on:* D1, D4.
 **D16. Annotation time.** *Controls:* whether the time each person spends on each item is
 recorded. *Effect:* D3, D4, D6 and D8, and audit §15.7, depend on pilot timings. Guidelines 2.1
 records `duration_minutes` (whole minutes, 1–480) on individual records and on each rating, and
-optionally on adjudications. Packet import and validation refuse a submitted 2.1 record or rating
-without it. Records under 2.0 are unaffected. *Owner proposal:* record annotation duration per
+optionally on adjudications. Guidelines 2.1 as drafted made packet import and validation refuse a
+submitted 2.1 record or rating without it. Since 2026-11-10, under the owner's implementation
+direction (Q5), the field is optional under every guidelines version: a missing or `null` value
+never invalidates a record or rating, and it is never stored as 0. Duration is supplementary
+metadata and affects no score, label, agreement figure or threshold. This is not an approval of
+D16. Records under 2.0 are unaffected. *Owner proposal:* record annotation duration per
 annotator and item. *Recommend:* approve. *Depends on:* D5.
 
 **D17. Pilot reference date.** *Controls:* the date against which "Present", "expected" and

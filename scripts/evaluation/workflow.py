@@ -49,7 +49,8 @@ README = """ResumeGuardian AI annotation packet ({kind}) for {person}
 * When an item is finished, set its status to "submitted" (ratings: the file status).
   Submitted work is immutable once imported.
 * Do not add names, contact details or other personal information to notes or rationales.
-* If a template has a duration_minutes field, record the whole minutes you spent on that item.
+* If a template has a duration_minutes field, you may record the whole minutes you spent on that
+  item (at least 1). It is optional: leave it null if you did not time the item, never 0.
 """
 
 
@@ -81,7 +82,7 @@ def _today() -> str:
 
 
 def _timed(dataset: Dataset) -> bool:
-    """Guidelines 2.1+ record the minutes each person spends on each item (D16)."""
+    """Guidelines 2.1+ templates offer the optional ``duration_minutes`` field, set to null (D16)."""
     return guidelines_at_least(dataset.manifest["guidelines_version"], DURATION_FROM)
 
 
@@ -204,10 +205,7 @@ def import_task(dataset: Dataset, packet: Path) -> list[Path]:
                 raise WorkflowError(f"{source.name}: must be an individual record by '{person}'")
             if data["id"] != item["id"] or data["text_sha256"] != item["text_sha256"]:
                 raise WorkflowError(f"{source.name}: id or text hash differs from the exported packet")
-            if (record["status"] == "submitted" and guidelines_at_least(record["guidelines_version"], DURATION_FROM)
-                    and not record.get("duration_minutes")):
-                raise WorkflowError(f"{source.name}: record.duration_minutes is required (guidelines 2.1, D16)")
-            target = dataset.root / "annotations" / person / kind / f"{item['id']}.json"
+            target =dataset.root / "annotations" / person / kind / f"{item['id']}.json"
             if target.is_file() and json.loads(target.read_text())["record"]["status"] != "draft":
                 raise WorkflowError(f"{target.relative_to(dataset.root)} is already submitted (immutable)")
             target.parent.mkdir(parents=True, exist_ok=True)
@@ -223,11 +221,7 @@ def import_task(dataset: Dataset, packet: Path) -> list[Path]:
             raise WorkflowError(f"ratings.json: {problems[0]}")
         if data["rater"] != person or data["status"] != "submitted":
             raise WorkflowError(f"ratings.json: must be submitted ratings by '{person}'")
-        if guidelines_at_least(data["guidelines_version"], DURATION_FROM):
-            untimed = [f"{r['resume_id']}|{r['job_id']}" for r in data["ratings"] if not r.get("duration_minutes")]
-            if untimed:
-                raise WorkflowError(f"ratings.json: duration_minutes is required (guidelines 2.1, D16): {untimed}")
-        expected = {i["id"] for i in info["items"]}
+        expected ={i["id"] for i in info["items"]}
         if {f"{r['resume_id']}|{r['job_id']}" for r in data["ratings"]} != expected:
             raise WorkflowError("ratings.json: rated pairs differ from the exported packet")
         target = dataset.root / "ratings" / f"{person}.json"

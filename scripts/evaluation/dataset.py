@@ -109,6 +109,10 @@ class Dataset:
     snapshotted: set[DocKey] = field(default_factory=set)
     #: Documents whose current extraction differs from their snapshot -> environment changes.
     drift: dict[DocKey, list[str]] = field(default_factory=dict)
+    #: Duration metadata of each valid, submitted pair rating (D16), {(resume_id, job_id): {rater: {
+    #: "guidelines_version", and "duration_minutes" exactly as stored, if present}}}. Kept apart from
+    #: ``pairs`` so no metric reads it; used only for the supplementary duration-coverage report.
+    rating_metadata: dict[tuple[str, str], dict[str, dict[str, Any]]] = field(default_factory=dict)
 
     @property
     def is_illustrative(self) -> bool:
@@ -605,12 +609,12 @@ def _load_adjudicated(dataset: Dataset, validators: dict[str, Draft202012Validat
 
 
 def _check_v21_record(data: dict[str, Any], folder: str, label: str, report: ValidationReport) -> None:
-    """Guidelines 2.1 rules: duration per submitted individual record (D16); responsibility tags (D7f)."""
-    record = data["record"]
-    if (record["kind"] == "individual" and record["status"] == "submitted"
-            and guidelines_at_least(record["guidelines_version"], DURATION_FROM) and not record.get("duration_minutes")):
-        report.errors.append(f"{label}: guidelines {record['guidelines_version']} records need "
-                             "record.duration_minutes (minutes spent on this item, D16)")
+    """Guidelines 2.1 rules: responsibility tags (D7f).
+
+    ``duration_minutes`` (D16) is optional under every guidelines version (owner direction,
+    2026-11-10): a missing or null duration never invalidates a record. The schema still rejects
+    an invalid value such as 0.
+    """
     if folder == "jobs":
         report.errors += [f"{label}: {problem}" for problem in responsibility_only_problems(data["skills"])]
 
@@ -695,12 +699,11 @@ def _load_v2_pairs(dataset: Dataset, validators: dict[str, Draft202012Validator]
                 report.errors.append(f"{label}: {key} is not in the pair design (pairs.json)")
                 continue
             _check_rating_evidence(dataset, rating, f"{label} {key}", report)
-            if (data["status"] == "submitted" and guidelines_at_least(data["guidelines_version"], DURATION_FROM)
-                    and not rating.get("duration_minutes")):
-                report.errors.append(f"{label} {key}: guidelines {data['guidelines_version']} ratings need "
-                                     "duration_minutes (D16)")
             if data["status"] != "draft":
                 ratings.setdefault(key, {})[rater] = rating
+                dataset.rating_metadata.setdefault(key, {})[rater] = {
+                    "guidelines_version": data["guidelines_version"],
+                    **({"duration_minutes": rating["duration_minutes"]} if "duration_minutes" in rating else {})}
         if data["status"] == "draft":
             report.warnings.append(f"{label}: draft ratings are not used")
 

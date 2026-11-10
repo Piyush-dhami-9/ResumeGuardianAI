@@ -21,7 +21,7 @@ sys.path.insert(0, str(ROOT / "tests"))
 from test_evaluation_v2 import edit, errors_of, make_synthetic, read, rehash_records  # noqa: E402
 
 from scripts import evaluate as cli  # noqa: E402
-from scripts.evaluation import audit, decisions  # noqa: E402
+from scripts.evaluation import agreement, audit, decisions  # noqa: E402
 from scripts.evaluation import dataset as ds  # noqa: E402
 from scripts.evaluation.harness import evaluate  # noqa: E402
 from scripts.evaluation.records import (  # noqa: E402
@@ -98,14 +98,49 @@ def test_version_comparison() -> None:
 # --------------------------------------------------------------------------- #
 # D16: annotation duration
 # --------------------------------------------------------------------------- #
-def test_submitted_v21_records_need_a_duration(syn21: Path) -> None:
-    record = syn21 / "annotations" / "ann01" / "resumes" / "ex2_r1.json"
-    _set_version(record, "2.1")
+#: Marks "no duration_minutes key at all", as opposed to an explicit null.
+_ABSENT = object()
+
+
+def _with_duration(target: dict[str, Any], value: Any) -> None:
+    """Set ``duration_minutes`` on ``target``, or remove the key when ``value`` is ``_ABSENT``."""
+    target.pop("duration_minutes", None)
+    if value is not _ABSENT:
+        target["duration_minutes"] = value
+
+
+def _stored_duration(target: dict[str, Any]) -> Any:
+    return target.get("duration_minutes", _ABSENT)
+
+
+def _same(stored: Any, value: Any) -> bool:
+    """``stored`` is exactly ``value``: absent stays absent, null stays null, minutes stay minutes."""
+    return stored is value if value is _ABSENT or value is None else stored == value
+
+
+def _recite_ratings(root: Path, rater: str) -> None:
+    """Point the pair adjudications at the current hashes of ``rater``'s rating entries."""
+    hashes = {(r["resume_id"], r["job_id"]): rating_sha256(rater, r) for r in read(root / "ratings" / f"{rater}.json")["ratings"]}
+    edit(root / "adjudicated" / "pairs.json", lambda d: [s.update(sha256=hashes[(o["resume_id"], o["job_id"])])
+                                                         for o in d for s in o["sources"] if s["rater"] == rater])
+
+
+# Owner implementation direction of 2026-11-10 (Q5): duration_minutes is optional under every guidelines
+# version, a missing value is null or absent (never 0), and it never invalidates a submission. D16 stays Pending.
+@pytest.mark.parametrize("version", ["2.0", "2.1"])
+def test_submitted_records_are_valid_without_a_duration(syn21: Path, version: str) -> None:
+    path = syn21 / "annotations" / "ann01" / "resumes" / "ex2_r1.json"
+    for value in (_ABSENT, None, 35):
+        edit(path, lambda d: (d["record"].update(guidelines_version=version), _with_duration(d["record"], value)))
+        rehash_records(syn21)
+        dataset, report = ds.load_dataset(syn21)
+        assert report.errors == [], value
+        # stored and loaded exactly as written: a missing duration is never turned into 0
+        assert _same(_stored_duration(read(path)["record"]), value)
+        assert _same(_stored_duration(dataset.individual[("resumes", "ex2_r1")]["ann01"]["record"]), value)  # type: ignore[union-attr]
+    edit(path, lambda d: d["record"].update(duration_minutes=0))
     rehash_records(syn21)
-    assert any("ann01/resumes/ex2_r1.json" in e and "duration_minutes" in e for e in errors_of(syn21))
-    _set_version(record, "2.1", duration_minutes=35)
-    rehash_records(syn21)
-    assert errors_of(syn21) == []
+    assert any("ann01/resumes/ex2_r1.json" in e and "'duration_minutes': 0" in e for e in errors_of(syn21))
 
 
 def test_v20_and_draft_records_need_no_duration(syn21: Path) -> None:
@@ -117,36 +152,96 @@ def test_v20_and_draft_records_need_no_duration(syn21: Path) -> None:
     assert not [e for e in errors_of(syn21) if "duration_minutes" in e]
 
 
-def test_submitted_v21_ratings_need_a_duration(syn21: Path) -> None:
+@pytest.mark.parametrize("version", ["2.0", "2.1"])
+def test_submitted_ratings_are_valid_without_a_duration(syn21: Path, version: str) -> None:
     path = syn21 / "ratings" / "rat01.json"
-    edit(path, lambda d: d.update(guidelines_version="2.1"))
-    missing = [e for e in errors_of(syn21) if "duration_minutes" in e]
-    assert len(missing) == len(read(path)["ratings"]) > 0
-    edit(path, lambda d: [r.update(duration_minutes=5) for r in d["ratings"]])
-    # the rating entries changed, so the pair adjudications must cite the new hashes
-    hashes = {(r["resume_id"], r["job_id"]): rating_sha256("rat01", r) for r in read(path)["ratings"]}
-    edit(syn21 / "adjudicated" / "pairs.json", lambda d: [s.update(sha256=hashes[(o["resume_id"], o["job_id"])])
-                                                         for o in d for s in o["sources"] if s["rater"] == "rat01"])
-    assert errors_of(syn21) == []
+    for value in (_ABSENT, None, 5):
+        edit(path, lambda d: (d.update(guidelines_version=version), [_with_duration(r, value) for r in d["ratings"]]))
+        _recite_ratings(syn21, "rat01")
+        assert errors_of(syn21) == [], value
+        assert all(_same(_stored_duration(r), value) for r in read(path)["ratings"])
+    edit(path, lambda d: d["ratings"][0].update(duration_minutes=0))
+    _recite_ratings(syn21, "rat01")
+    assert any("ratings/rat01.json" in e and "0 is less than the minimum of 1" in e for e in errors_of(syn21))
 
 
-def test_v21_packets_carry_the_field_and_import_requires_it(syn21: Path, tmp_path: Path) -> None:
+def test_adjudications_are_valid_with_or_without_a_duration(syn21: Path) -> None:
+    record = syn21 / "adjudicated" / "resumes" / "ex2_r1.json"
+    pairs = syn21 / "adjudicated" / "pairs.json"
+    edit(pairs, lambda d: [o.update(guidelines_version="2.1") for o in d])
+    for value in (_ABSENT, None, 12):
+        edit(record, lambda d: _with_duration(d["record"], value))
+        edit(pairs, lambda d: [_with_duration(o, value) for o in d])
+        assert errors_of(syn21) == [], value
+    edit(record, lambda d: d["record"].update(duration_minutes=0))
+    assert any("adjudicated/resumes/ex2_r1.json" in e and "'duration_minutes': 0" in e for e in errors_of(syn21))
+    edit(record, lambda d: _with_duration(d["record"], _ABSENT))
+    edit(pairs, lambda d: d[0].update(duration_minutes=0))
+    assert any("adjudicated/pairs.json" in e and "0 is less than the minimum of 1" in e for e in errors_of(syn21))
+
+
+def test_v21_import_accepts_missing_null_and_recorded_durations(syn21: Path, tmp_path: Path) -> None:
     edit(syn21 / "manifest.json", lambda d: d["people"].extend([{"id": "ann03", "roles": ["resume_annotator"]},
+                                                                {"id": "ann04", "roles": ["resume_annotator"]},
                                                                 {"id": "rat03", "roles": ["pair_rater"]}]))
     dataset, _ = ds.load_dataset(syn21)
     assert dataset is not None
+    cases = {"ex2_r1": _ABSENT, "ex2_r2": None, "ex2_r3": 30}
     packet = tmp_path / "packet"
-    export_task(dataset, "resumes", "ann03", ["ex2_r2"], packet)  # type: ignore[arg-type]
-    template = packet / "ex2_r2.json"
-    assert read(template)["record"]["duration_minutes"] is None
-    edit(template, lambda d: d["record"].update(status="submitted"))
-    with pytest.raises(WorkflowError, match="duration_minutes"):
-        import_task(dataset, packet)  # type: ignore[arg-type]
-    edit(template, lambda d: d["record"].update(duration_minutes=30))
-    assert import_task(dataset, packet)  # type: ignore[arg-type]
+    export_task(dataset, "resumes", "ann03", list(cases), packet)
+    for item, value in cases.items():
+        template = packet / f"{item}.json"
+        assert read(template)["record"]["duration_minutes"] is None  # 2.1 templates offer the field, empty
+        edit(template, lambda d: (d["record"].update(status="submitted"), _with_duration(d["record"], value)))
+    assert import_task(dataset, packet)
+    for item, value in cases.items():
+        assert _same(_stored_duration(read(syn21 / "annotations" / "ann03" / "resumes" / f"{item}.json")["record"]), value), item
+    # a recorded 0 is invalid, so it can never stand in for a missing duration
+    zero = tmp_path / "zero"
+    export_task(dataset, "resumes", "ann04", ["ex2_r1"], zero)
+    edit(zero / "ex2_r1.json", lambda d: d["record"].update(status="submitted", duration_minutes=0))
+    with pytest.raises(WorkflowError, match="'duration_minutes': 0"):
+        import_task(dataset, zero)
+    assert not (syn21 / "annotations" / "ann04").exists()
+    # pair ratings: submitted with a null and an absent duration
+    rated = read(syn21 / "ratings" / "rat01.json")["ratings"][:2]
+    keys = [f"{r['resume_id']}|{r['job_id']}" for r in rated]
     pairs = tmp_path / "pairs"
-    export_task(dataset, "pairs", "rat03", ["ex2_r1|ex2_j1"], pairs)  # type: ignore[arg-type]
-    assert read(pairs / "ratings.json")["ratings"][0]["duration_minutes"] is None
+    export_task(dataset, "pairs", "rat03", keys, pairs)
+    assert all(r["duration_minutes"] is None for r in read(pairs / "ratings.json")["ratings"])
+
+    def fill(d: dict[str, Any]) -> None:
+        d.update(status="submitted", blind_confirmed=True)
+        by_key = {f"{r['resume_id']}|{r['job_id']}": r for r in rated}
+        for rating in d["ratings"]:
+            rating.update({k: v for k, v in by_key[f"{rating['resume_id']}|{rating['job_id']}"].items()
+                           if k != "duration_minutes"})
+        d["ratings"][1].pop("duration_minutes")
+    edit(pairs / "ratings.json", fill)
+    assert import_task(dataset, pairs)
+    stored = read(syn21 / "ratings" / "rat03.json")["ratings"]
+    assert stored[0]["duration_minutes"] is None and "duration_minutes" not in stored[1]
+
+
+def test_duration_never_affects_agreement_or_evaluation(syn21: Path) -> None:
+    def results() -> tuple[dict[str, Any], dict[str, Any]]:
+        dataset, report = ds.load_dataset(syn21)
+        assert report.ok, report.errors
+        run = evaluate(dataset, "dev")  # type: ignore[arg-type]
+        # every section except the run metadata and the supplementary duration coverage itself
+        return agreement.compute(dataset), {k: v for k, v in run.items() if k not in ("meta", "duration_coverage")}
+
+    before = results()
+    for path in syn21.glob("annotations/*/*/*.json"):
+        edit(path, lambda d: d["record"].update(duration_minutes=45))
+    rehash_records(syn21)
+    for path in syn21.glob("ratings/*.json"):
+        edit(path, lambda d: [r.update(duration_minutes=7) for r in d["ratings"]])
+        _recite_ratings(syn21, path.stem)
+    edit(syn21 / "adjudicated" / "pairs.json", lambda d: [o.update(duration_minutes=3) for o in d])
+    for path in syn21.glob("adjudicated/*/*.json"):
+        edit(path, lambda d: d["record"].update(duration_minutes=9))
+    assert results() == before  # agreement figures, targets, metrics and relevance scores are identical
 
 
 def test_v20_packets_are_unchanged(tmp_path: Path) -> None:

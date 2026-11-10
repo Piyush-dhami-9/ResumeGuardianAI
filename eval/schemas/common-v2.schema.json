@@ -25,7 +25,7 @@
     },
     "overall": {"description": "Overall relevance on the 0-4 scale defined in eval/guidelines.md.", "type": "integer", "minimum": 0, "maximum": 4},
     "confidence": {"enum": ["low", "medium", "high"]},
-    "durationMinutes": {"description": "Minutes this person spent on this item (guidelines 2.1+, D16). Required on submitted individual records and ratings under guidelines 2.1 or later; null in a draft.", "type": ["integer", "null"], "minimum": 1, "maximum": 480},
+    "durationMinutes": {"description": "Minutes this person spent on this item (D16). Optional under every guidelines version: omit it or use null when it was not recorded, never 0. Supplementary metadata only; never used in scoring, agreement or acceptance.", "type": ["integer", "null"], "minimum": 1, "maximum": 480},
     "individualRecord": {
       "description": "One annotator's independent labels.",
       "type": "object",

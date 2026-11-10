@@ -116,7 +116,8 @@ def guidelines_at_least(version: str, minimum: str) -> bool:
     return parts(version) >= parts(minimum)
 
 
-#: First guidelines version that requires duration_minutes and the disagreement log (D16, D19).
+#: First guidelines version whose packet templates offer the optional duration_minutes field (D16)
+#: and that requires the disagreement log (D19). duration_minutes is never required.
 DURATION_FROM = "2.1"
 
 
