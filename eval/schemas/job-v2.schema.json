@@ -23,7 +23,8 @@
           "surface": {"type": "string", "minLength": 1},
           "span": {"$ref": "common.schema.json#/$defs/span"},
           "importance": {"enum": ["required", "preferred", "negated"]},
-          "core": {"description": "Role-defining required skill (used by the rating anchors).", "type": "boolean"}
+          "core": {"description": "Role-defining required skill (guidelines section 5 definition).", "type": "boolean"},
+          "responsibility_only": {"description": "True when the skill is named only in the job's responsibilities or duties, never in a requirements or preferred list (guidelines 2.1, D7f). Set on every mention of that skill; such mentions are required.", "type": "boolean"}
         }
       }
     },

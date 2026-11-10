@@ -40,7 +40,16 @@ from jsonschema import Draft202012Validator
 from referencing import Registry, Resource
 
 from scripts.evaluation import audit, duplicates, privacy, snapshots, splitting
-from scripts.evaluation.records import file_sha256, rating_sha256, skill_vocabulary
+from scripts.evaluation.records import (
+    DURATION_FROM,
+    disputed_fields,
+    document_views,
+    file_sha256,
+    guidelines_at_least,
+    rating_sha256,
+    responsibility_only_problems,
+    skill_vocabulary,
+)
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 SCHEMA_DIR = PROJECT_ROOT / "eval" / "schemas"
@@ -441,6 +450,7 @@ def _load_v2(dataset: Dataset, validators: dict[str, Draft202012Validator], repo
                 if text is not None:
                     _check_record_text(data, text, label, report)
                 _check_free_text(data, label, dataset, report)
+                _check_v21_record(data, folder, label, report)
                 if record["status"] == "draft":
                     report.warnings.append(f"{label}: draft (not used as a reference or for agreement)")
                     continue
@@ -563,6 +573,7 @@ def _load_adjudicated(dataset: Dataset, validators: dict[str, Draft202012Validat
     if text is not None:
         _check_record_text(data, text, label, report)
     _check_free_text(data, label, dataset, report)
+    _check_v21_record(data, folder, label, report)
     ok = True
     sources = [s["annotator"] for s in record["sources"]]
     if len(set(sources)) != len(sources):
@@ -588,7 +599,46 @@ def _load_adjudicated(dataset: Dataset, validators: dict[str, Draft202012Validat
         span = decision.get("evidence_span")
         if span and text is not None and not 0 <= span[0] < span[1] <= len(text):
             report.errors.append(f"{label}: decision {index} evidence span {span} outside text")
+    if ok:
+        ok = _check_disagreements_recorded(dataset, folder, item_id, data, individual, label, report)
     return data if ok else None
+
+
+def _check_v21_record(data: dict[str, Any], folder: str, label: str, report: ValidationReport) -> None:
+    """Guidelines 2.1 rules: duration per submitted individual record (D16); responsibility tags (D7f)."""
+    record = data["record"]
+    if (record["kind"] == "individual" and record["status"] == "submitted"
+            and guidelines_at_least(record["guidelines_version"], DURATION_FROM) and not record.get("duration_minutes")):
+        report.errors.append(f"{label}: guidelines {record['guidelines_version']} records need "
+                             "record.duration_minutes (minutes spent on this item, D16)")
+    if folder == "jobs":
+        report.errors += [f"{label}: {problem}" for problem in responsibility_only_problems(data["skills"])]
+
+
+def _check_disagreements_recorded(dataset: Dataset, folder: str, item_id: str, data: dict[str, Any],
+                                  individual: dict[str, dict[str, Any]], label: str, report: ValidationReport) -> bool:
+    """Every disagreement between the sources is resolved in ``decisions``; under 2.1 it was logged first (D19)."""
+    record = data["record"]
+    sources = {s["annotator"]: s["sha256"] for s in record["sources"]}
+    disputed = disputed_fields({a: document_views(folder, individual[a]) for a in sources})
+    missing = sorted(set(disputed) - {d["field"] for d in record["decisions"]})
+    if missing:
+        report.errors.append(f"{label}: disagreements between the source records are not resolved in "
+                             f"record.decisions: {', '.join(missing)}")
+        return False
+    if dataset.is_illustrative or not guidelines_at_least(record["guidelines_version"], DURATION_FROM):
+        return True
+    logged = [e for e in audit.read(dataset.root / audit.AUDIT_FILE)
+              if e.get("action") == "record_disagreements" and e.get("kind") == folder and e.get("id") == item_id
+              and {s["annotator"]: s["sha256"] for s in e.get("sources", [])} == sources]
+    if not logged:
+        report.errors.append(f"{label}: no disagreement list was recorded before adjudication for these source "
+                             "records (run adjudication-template first; D19)")
+        return False
+    if set(disputed) - set(logged[-1].get("fields", [])):
+        report.errors.append(f"{label}: the recorded disagreement list does not match the source records")
+        return False
+    return True
 
 
 def _derive_reference(individual: dict[str, dict[str, Any]], adjudicated: dict[str, Any] | None,
@@ -645,6 +695,10 @@ def _load_v2_pairs(dataset: Dataset, validators: dict[str, Draft202012Validator]
                 report.errors.append(f"{label}: {key} is not in the pair design (pairs.json)")
                 continue
             _check_rating_evidence(dataset, rating, f"{label} {key}", report)
+            if (data["status"] == "submitted" and guidelines_at_least(data["guidelines_version"], DURATION_FROM)
+                    and not rating.get("duration_minutes")):
+                report.errors.append(f"{label} {key}: guidelines {data['guidelines_version']} ratings need "
+                                     "duration_minutes (D16)")
             if data["status"] != "draft":
                 ratings.setdefault(key, {})[rater] = rating
         if data["status"] == "draft":

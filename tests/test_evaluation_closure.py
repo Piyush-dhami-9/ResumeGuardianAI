@@ -332,7 +332,7 @@ def test_every_decision_is_reviewed_and_pending() -> None:
 
     text = (ROOT / "eval" / "DECISIONS.md").read_text()
     register = decisions.register()
-    assert len(register) == 27
+    assert len(register) == 37  # 27 from 5.2A/5.2B, plus D7i, D7j and D15-D22 (5.2C)
     rows = [line for line in text.splitlines() if line.startswith("| D")]
     for row in rows:
         cells = [c.strip() for c in row.strip("|").split("|")]
@@ -342,4 +342,6 @@ def test_every_decision_is_reviewed_and_pending() -> None:
         assert len(section) == 2, f"no review paragraph for {decision}"
         paragraph = section[1].split("\n\n**", 1)[0]
         assert "*Controls:*" in paragraph and "*Effect:*" in paragraph and "*Recommend:*" in paragraph, decision
-    assert decisions.pending() == list(register)  # nothing approved without the owner
+    # nothing approved without the owner; D17 (pilot reference date) was approved explicitly on 2026-11-08
+    assert register["D17"] == "Approved 2026-11-08 (owner)"
+    assert decisions.pending() == [d for d in register if d != "D17"]

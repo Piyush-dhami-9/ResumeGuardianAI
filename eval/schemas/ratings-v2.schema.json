@@ -40,7 +40,8 @@
               }
             }
           },
-          "uncertainty": {"description": "Why the rating is uncertain, if it is.", "$ref": "common-v2.schema.json#/$defs/freeText"}
+          "uncertainty": {"description": "Why the rating is uncertain, if it is.", "$ref": "common-v2.schema.json#/$defs/freeText"},
+          "duration_minutes": {"$ref": "common-v2.schema.json#/$defs/durationMinutes"}
         }
       }
     }

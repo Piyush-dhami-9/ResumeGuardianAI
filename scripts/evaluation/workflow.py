@@ -30,7 +30,14 @@ from scripts.evaluation.dataset import (
     schema_validators,
     text_sha256,
 )
-from scripts.evaluation.records import aggregate_job_importance, file_sha256, rating_sha256
+from scripts.evaluation.records import (
+    DURATION_FROM,
+    disputed_fields,
+    document_views,
+    file_sha256,
+    guidelines_at_least,
+    rating_sha256,
+)
 
 PACKET_FILE = "packet.json"
 README = """ResumeGuardian AI annotation packet ({kind}) for {person}
@@ -42,6 +49,7 @@ README = """ResumeGuardian AI annotation packet ({kind}) for {person}
 * When an item is finished, set its status to "submitted" (ratings: the file status).
   Submitted work is immutable once imported.
 * Do not add names, contact details or other personal information to notes or rationales.
+* If a template has a duration_minutes field, record the whole minutes you spent on that item.
 """
 
 
@@ -72,6 +80,11 @@ def _today() -> str:
     return date.today().isoformat()
 
 
+def _timed(dataset: Dataset) -> bool:
+    """Guidelines 2.1+ record the minutes each person spends on each item (D16)."""
+    return guidelines_at_least(dataset.manifest["guidelines_version"], DURATION_FROM)
+
+
 def _blank_document_record(dataset: Dataset, folder: str, item_id: str, person: str, text: str) -> dict[str, Any]:
     record: dict[str, Any] = {
         "schema_version": "2.0", "id": item_id, "document": dataset.documents[(folder, item_id)],
@@ -80,6 +93,8 @@ def _blank_document_record(dataset: Dataset, folder: str, item_id: str, person: 
                    "guidelines_version": dataset.manifest["guidelines_version"], "annotated_on": _today()},
         "skills": [],
     }
+    if _timed(dataset):
+        record["record"]["duration_minutes"] = None  # minutes spent on this item (D16)
     if folder == "resumes":
         record.update(education=[], roles=[], experience_months=None, stated_years=None)
     else:
@@ -149,7 +164,8 @@ def export_task(dataset: Dataset, kind: str, person: str, item_ids: list[str], o
             "blind_confirmed": False,
             "ratings": [{"resume_id": r, "job_id": j, "overall": None, "skill_alignment": None,
                          "education_alignment": None, "experience_alignment": None, "confidence": None,
-                         "rationale": "", "evidence": []} for r, j in order],
+                         "rationale": "", "evidence": [],
+                         **({"duration_minutes": None} if _timed(dataset) else {})} for r, j in order],
         }, indent=2) + "\n", encoding="utf-8")
         written.append(template)
         items = [{"id": f"{r}|{j}"} for r, j in order]
@@ -188,6 +204,9 @@ def import_task(dataset: Dataset, packet: Path) -> list[Path]:
                 raise WorkflowError(f"{source.name}: must be an individual record by '{person}'")
             if data["id"] != item["id"] or data["text_sha256"] != item["text_sha256"]:
                 raise WorkflowError(f"{source.name}: id or text hash differs from the exported packet")
+            if (record["status"] == "submitted" and guidelines_at_least(record["guidelines_version"], DURATION_FROM)
+                    and not record.get("duration_minutes")):
+                raise WorkflowError(f"{source.name}: record.duration_minutes is required (guidelines 2.1, D16)")
             target = dataset.root / "annotations" / person / kind / f"{item['id']}.json"
             if target.is_file() and json.loads(target.read_text())["record"]["status"] != "draft":
                 raise WorkflowError(f"{target.relative_to(dataset.root)} is already submitted (immutable)")
@@ -204,6 +223,10 @@ def import_task(dataset: Dataset, packet: Path) -> list[Path]:
             raise WorkflowError(f"ratings.json: {problems[0]}")
         if data["rater"] != person or data["status"] != "submitted":
             raise WorkflowError(f"ratings.json: must be submitted ratings by '{person}'")
+        if guidelines_at_least(data["guidelines_version"], DURATION_FROM):
+            untimed = [f"{r['resume_id']}|{r['job_id']}" for r in data["ratings"] if not r.get("duration_minutes")]
+            if untimed:
+                raise WorkflowError(f"ratings.json: duration_minutes is required (guidelines 2.1, D16): {untimed}")
         expected = {i["id"] for i in info["items"]}
         if {f"{r['resume_id']}|{r['job_id']}" for r in data["ratings"]} != expected:
             raise WorkflowError("ratings.json: rated pairs differ from the exported packet")
@@ -229,27 +252,6 @@ def import_task(dataset: Dataset, packet: Path) -> list[Path]:
 # --------------------------------------------------------------------------- #
 # Adjudication templates (adjudicators only)
 # --------------------------------------------------------------------------- #
-def _document_views(folder: str, record: dict[str, Any]) -> dict[str, Any]:
-    """Comparable values of one record, keyed by field path."""
-    view: dict[str, Any] = {}
-    if folder == "resumes":
-        contexts: dict[str, set[str]] = {}
-        for mention in record["skills"]:
-            contexts.setdefault(mention["skill"], set()).add(mention["context"])
-        view.update({f"skills/{k}/contexts": sorted(v) for k, v in contexts.items()})
-        view["education"] = sorted((e["level"], e.get("field"), e["status"]) for e in record["education"])
-        view["roles"] = sorted((r["start"] or "", r["end"] or "", r["employment_type"], r["counts_as_experience"])
-                               for r in record["roles"])
-        view["experience_months"] = record["experience_months"]
-        view["stated_years"] = record["stated_years"]
-    else:
-        view.update({f"skills/{k}/importance": v for k, v in aggregate_job_importance(record["skills"]).items()})
-        view.update({f"education_requirement/{k}": v for k, v in record["education_requirement"].items()})
-        view["min_years"] = record["min_years"]
-        view["min_years_preferred"] = record["min_years_preferred"]
-    return view
-
-
 def adjudication_template(dataset: Dataset, kind: str, item_id: str, adjudicator: str) -> dict[str, Any]:
     """A draft adjudicated record listing every disagreement between submitted records."""
     _require_v2(dataset)
@@ -258,13 +260,9 @@ def adjudication_template(dataset: Dataset, kind: str, item_id: str, adjudicator
     individual = dataset.individual.get((kind, item_id), {})
     if len(individual) < 2:
         raise WorkflowError(f"{kind}/{item_id} has {len(individual)} submitted record(s); adjudication needs 2")
-    views = {person: _document_views(kind, record) for person, record in individual.items()}
-    fields = sorted({f for view in views.values() for f in view})
-    decisions = []
-    for name in fields:
-        values = {person: view.get(name) for person, view in views.items()}
-        if len({json.dumps(v, sort_keys=True) for v in values.values()}) > 1:
-            decisions.append({"field": name, "values": values, "resolution": None, "rationale": ""})
+    views = {person: document_views(kind, record) for person, record in individual.items()}
+    decisions = [{"field": name, "values": {person: view.get(name) for person, view in views.items()},
+                  "resolution": None, "rationale": ""} for name in disputed_fields(views)]
     base = next(iter(individual.values()))
     template = {k: v for k, v in base.items() if k not in ("_sha256", "record")}
     template["record"] = {
@@ -308,3 +306,37 @@ def pair_adjudication_template(dataset: Dataset, adjudicator: str) -> list[dict[
             "_ratings_for_adjudicator": {rater: r for rater, r in sorted(rated.items())},
         })
     return drafts
+
+
+# --------------------------------------------------------------------------- #
+# Recording disagreements before adjudication (D19)
+# --------------------------------------------------------------------------- #
+DISAGREEMENTS = "record_disagreements"
+PAIR_DISAGREEMENTS = "record_pair_disagreements"
+
+
+def record_disagreements(dataset: Dataset, kind: str, item_id: str, template: dict[str, Any]) -> dict[str, Any] | None:
+    """Log the disagreement list of a document in ``audit.jsonl`` before it is adjudicated.
+
+    The entry names the source records (by hash) and the disputed fields, and holds the
+    SHA-256 of the full list with each annotator's values, so the adjudicated record can
+    later be checked against what was disputed. Illustrative examples are not logged.
+    """
+    if dataset.is_illustrative:
+        return None
+    decisions = template["record"]["decisions"]
+    return audit.append(dataset.root / audit.AUDIT_FILE, DISAGREEMENTS, kind=kind, id=item_id,
+                        adjudicator=template["record"]["adjudicator"], sources=template["record"]["sources"],
+                        fields=[d["field"] for d in decisions],
+                        disagreements_sha256=hashlib.sha256(json.dumps(
+                            [[d["field"], d["values"]] for d in decisions], sort_keys=True).encode()).hexdigest())
+
+
+def record_pair_disagreements(dataset: Dataset, drafts: list[dict[str, Any]], adjudicator: str) -> dict[str, Any] | None:
+    """Log every pair's ratings (rater -> overall score) before the pairs are adjudicated."""
+    if dataset.is_illustrative or not drafts:
+        return None
+    return audit.append(dataset.root / audit.AUDIT_FILE, PAIR_DISAGREEMENTS, adjudicator=adjudicator,
+                        pairs={f"{d['resume_id']}|{d['job_id']}": {
+                            s["rater"]: d["_ratings_for_adjudicator"][s["rater"]]["overall"] for s in d["sources"]}
+                            for d in drafts})

@@ -7,7 +7,8 @@ scoring, extraction or preprocessing.
 ```
 eval/
   README.md                 # this file
-  guidelines.md             # annotation guidelines v2.0 (rating anchors, adjudication rules)
+  guidelines.md             # annotation guidelines v2.1 (rating table, adjudication rules, pilot protocol)
+  guidelines-v2.0.md        # v2.0, preserved unchanged for records annotated under it
   guidelines-v1.0.md        # v1.0, preserved unchanged for records annotated under it
   DATA_POLICY.md            # consent, anonymisation, retention and deletion
   DECISIONS.md              # provisional rules and defaults awaiting project-owner approval
@@ -95,8 +96,8 @@ match the disagreement:
 | `text <dataset> resumes/r001.pdf --find "Kubernetes"` | Text hash and span offsets. |
 | `export-task <dataset> resumes ann01 r001 r002 --out <dir>` | Blinded packet: texts and blank templates only (also `jobs`, or `pairs` with `r001\|j001` ids). |
 | `import-task <dataset> <dir>` | Validates a completed packet, refuses to overwrite submitted work, logs hashes. |
-| `adjudication-template <dataset> resumes r001 adj01 --out f.json` | Draft adjudicated record listing every disagreement (adjudicators only). |
-| `pair-adjudication-template <dataset> adj01 --out f.json` | Draft pair outcomes and a side-by-side ratings view. |
+| `adjudication-template <dataset> resumes r001 adj01 --out f.json` | Draft adjudicated record listing every disagreement (adjudicators only); logs the disagreement list in `audit.jsonl` before adjudication (non-illustrative datasets). |
+| `pair-adjudication-template <dataset> adj01 --out f.json` | Draft pair outcomes and a side-by-side ratings view; logs each pair's scores in `audit.jsonl`. |
 | `freeze-test <dataset>` | Freezes the test split **once**. Needs a fully adjudicated (or illustrative) split. |
 | `run <dataset> --split dev` | Development run. |
 | `run <dataset> --split test --use-test-split --purpose "<reason>" --authorized-by own01` | Held-out test run (budget and authorizer, see below). |
@@ -119,8 +120,8 @@ match the disagreement:
    each split.
 4. Export one packet per annotator and rater. Annotators work blind and return the packet, which
    is then imported.
-5. Run `agreement` on the individual records, then generate adjudication templates, resolve every disagreement, and save the results under
-   `adjudicated/`.
+5. Run `agreement` on the individual records, then generate adjudication templates (which log the
+   disagreement lists), resolve every disagreement, and save the results under `adjudicated/`.
 6. `validate`, then `freeze-test` the completed test split **before** any extraction, scoring or
    similarity changes are tuned.
 7. Develop against the dev split only. Run the test split only at pre-registered milestones.
@@ -252,7 +253,35 @@ in `audit.jsonl`. Runs on illustrative datasets are not written into the example
 
 Guideline rules marked "provisional" and framework defaults (thresholds, test fraction, retention,
 drift policy) are listed in [`DECISIONS.md`](DECISIONS.md). They are **not approved policy**.
-Reports built with guidelines 2.0 list the decisions still pending.
+Reports built with guidelines 2.0 or later list the decisions still pending.
+
+## Guidelines 2.1
+
+Guidelines 2.1 (the synthetic-pilot draft) keep schema 2.0 and add rules that validation checks
+**only for records that declare `guidelines_version` 2.1 or later**:
+
+* **Duration (D16):** a submitted individual record needs `record.duration_minutes`, and each
+  rating in a submitted ratings file needs `duration_minutes` (whole minutes, 1–480). Packet
+  import refuses them otherwise. 2.1 packets contain the field, set to `null`. Adjudications may
+  record it.
+* **Disagreement log (D19):** an adjudicated document record of a non-illustrative dataset needs a
+  `record_disagreements` entry in `audit.jsonl` for the same source hashes, written by
+  `adjudication-template`.
+
+These checks apply to **every** schema 2.0 record, whatever its version, because they only
+enforce rules that 2.0 already stated or fields that 2.0 records cannot contain:
+
+* an adjudicated record must resolve, in `record.decisions`, every field on which its source
+  records disagree;
+* `responsibility_only` (D7f) must be set on every mention of a skill or none, and only on
+  `required` mentions.
+
+**Migration.** Records annotated under 2.0, including the committed `illustrative-v2` example,
+stay valid and keep `guidelines_version: "2.0"`; they need no change. To annotate a dataset
+under 2.1, set `manifest.guidelines_version` to `"2.1"`. To keep earlier records, add
+`"accepted_guidelines_versions": ["2.0"]`. Never relabel a 2.0 record as 2.1: the rules
+differ (for example the completion rule, D7d, and the rating table, D7g), so mixed versions are
+reported per record, as they are now.
 
 ## Dev and frozen test data
 

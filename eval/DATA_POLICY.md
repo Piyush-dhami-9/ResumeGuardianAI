@@ -99,6 +99,7 @@ rule developer.
 
 | Role | Responsibility |
 | --- | --- |
+| Synthetic document creator | Writes fictional documents to a written brief and the approved reference date. Never annotates, rates or adjudicates the documents they wrote, and is not the rule developer (D18). |
 | Dataset steward | Collects documents, applies the checklist, assigns ids, groups and splits, exports and imports packets, freezes the test split. |
 | Annotator / rater | Labels only their own packets, blind to ResumeGuardian output and to other people's labels. |
 | Adjudicator | Resolves disagreements with recorded rationale. Never edits individual records. |

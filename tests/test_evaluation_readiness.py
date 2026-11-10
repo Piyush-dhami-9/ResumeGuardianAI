@@ -561,7 +561,8 @@ def test_every_provisional_rule_names_a_registered_decision() -> None:
     guidelines = (ROOT / "eval" / "guidelines.md").read_text()
     register = decisions.register()
     ids = set(re.findall(r"provisional\W{1,3}(D\d+[a-z]?)\b", guidelines, flags=re.IGNORECASE))
-    assert {"D6", "D7a", "D7b", "D7c", "D7d", "D7e", "D7f", "D7g", "D7h"} <= ids
+    assert {"D1", "D6", "D7a", "D7b", "D7c", "D7d", "D7e", "D7f", "D7g", "D7h", "D7i", "D7j",
+            "D8", "D15", "D16", "D18", "D19"} <= ids
     assert ids <= set(register)
     # no marker without an id
     assert not re.search(r"\(provisional\)", guidelines, flags=re.IGNORECASE)

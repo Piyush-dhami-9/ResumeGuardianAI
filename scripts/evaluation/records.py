@@ -104,3 +104,65 @@ def skill_vocabulary(path: Path = SKILLS_DB_PATH) -> SkillVocabulary:
 def skills_db_sha256(path: Path = SKILLS_DB_PATH) -> str:
     """Checksum of the skill database, recorded with every evaluation run."""
     return file_sha256(path)
+
+
+# --------------------------------------------------------------------------- #
+# Guidelines 2.1 rules shared by validation and the workflow
+# --------------------------------------------------------------------------- #
+def guidelines_at_least(version: str, minimum: str) -> bool:
+    """True when guidelines ``version`` ("2.1") is ``minimum`` or later."""
+    def parts(v: str) -> tuple[int, ...]:
+        return tuple(int(x) for x in v.split("."))
+    return parts(version) >= parts(minimum)
+
+
+#: First guidelines version that requires duration_minutes and the disagreement log (D16, D19).
+DURATION_FROM = "2.1"
+
+
+def responsibility_only_problems(mentions: Iterable[Mapping[str, Any]]) -> list[str]:
+    """Inconsistent ``responsibility_only`` tags in a job record (guidelines 2.1 section 5, D7f).
+
+    A skill tagged responsibility-only is named nowhere but the responsibilities, so every
+    mention of it carries the tag, and such a skill is ``required``.
+    """
+    tagged: dict[str, set[bool]] = {}
+    importance: dict[str, set[str]] = {}
+    for mention in mentions:
+        tagged.setdefault(mention["skill"], set()).add(bool(mention.get("responsibility_only")))
+        importance.setdefault(mention["skill"], set()).add(mention["importance"])
+    problems = []
+    for skill in sorted(s for s, tags in tagged.items() if True in tags):
+        if False in tagged[skill]:
+            problems.append(f"'{skill}' is tagged responsibility_only on some mentions but not others "
+                            "(a skill named outside the responsibilities is not responsibility-only)")
+        if importance[skill] != {"required"}:
+            problems.append(f"'{skill}' is tagged responsibility_only, so every mention is required (D7f)")
+    return problems
+
+
+def document_views(folder: str, record: Mapping[str, Any]) -> dict[str, Any]:
+    """Comparable values of one document record, keyed by field path (used to list disagreements)."""
+    view: dict[str, Any] = {}
+    if folder == "resumes":
+        contexts: dict[str, set[str]] = {}
+        for mention in record["skills"]:
+            contexts.setdefault(mention["skill"], set()).add(mention["context"])
+        view.update({f"skills/{k}/contexts": sorted(v) for k, v in contexts.items()})
+        view["education"] = sorted((e["level"], e.get("field"), e["status"]) for e in record["education"])
+        view["roles"] = sorted((r["start"] or "", r["end"] or "", r["employment_type"], r["counts_as_experience"])
+                               for r in record["roles"])
+        view["experience_months"] = record["experience_months"]
+        view["stated_years"] = record["stated_years"]
+    else:
+        view.update({f"skills/{k}/importance": v for k, v in aggregate_job_importance(record["skills"]).items()})
+        view.update({f"education_requirement/{k}": v for k, v in record["education_requirement"].items()})
+        view["min_years"] = record["min_years"]
+        view["min_years_preferred"] = record["min_years_preferred"]
+    return view
+
+
+def disputed_fields(views: Mapping[str, Mapping[str, Any]]) -> list[str]:
+    """Field paths on which the given per-annotator views differ."""
+    fields = sorted({f for view in views.values() for f in view})
+    return [f for f in fields if len({json.dumps(view.get(f), sort_keys=True) for view in views.values()}) > 1]

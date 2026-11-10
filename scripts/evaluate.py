@@ -56,6 +56,8 @@ from scripts.evaluation.workflow import (  # noqa: E402
     export_task,
     import_task,
     pair_adjudication_template,
+    record_disagreements,
+    record_pair_disagreements,
 )
 
 #: Minimum length of the written reason for resetting a frozen test split.
@@ -309,7 +311,9 @@ def cmd_adjudication_template(args: argparse.Namespace) -> int:
         print(f"REFUSED: {exc}")
         return 2
     out = _exclusive_write(Path(args.out), json.dumps(template, indent=2) + "\n")
-    print(f"{len(template['record']['decisions'])} disagreement(s) written to {out}")
+    logged = record_disagreements(dataset, args.kind, args.id, template)
+    print(f"{len(template['record']['decisions'])} disagreement(s) written to {out}"
+          + ("; the list is recorded in audit.jsonl before adjudication" if logged else ""))
     return 0
 
 
@@ -323,6 +327,7 @@ def cmd_pair_template(args: argparse.Namespace) -> int:
     except WorkflowError as exc:
         print(f"REFUSED: {exc}")
         return 2
+    record_pair_disagreements(dataset, drafts, args.adjudicator)
     views = [{"pair": [d["resume_id"], d["job_id"]], "ratings": d.pop("_ratings_for_adjudicator")} for d in drafts]
     out = _exclusive_write(Path(args.out), json.dumps(drafts, indent=2) + "\n")
     view = _exclusive_write(out.with_name(out.stem + ".ratings-view.json"), json.dumps(views, indent=2) + "\n")

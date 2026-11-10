@@ -152,10 +152,10 @@ def _limitations(dataset: Dataset, split: str) -> list[str]:
     assignments = sum(1 for e in audit.read(dataset.root / audit.AUDIT_FILE) if e.get("action") == "assign_splits")
     if assignments > 1:
         notes.append(f"The dev/test split was assigned {assignments} times (see audit.jsonl for the reasons).")
-    if dataset.manifest["guidelines_version"] == "2.0":
+    if dataset.manifest["guidelines_version"] != "1.0":
         pending = decisions.pending()
         if pending:
-            notes.append(f"Guidelines 2.0 apply provisional rules awaiting project-owner approval ({', '.join(pending)}; "
+            notes.append(f"Guidelines {dataset.manifest['guidelines_version']} apply provisional rules awaiting project-owner approval ({', '.join(pending)}; "
                          "see eval/DECISIONS.md).")
     return notes
 

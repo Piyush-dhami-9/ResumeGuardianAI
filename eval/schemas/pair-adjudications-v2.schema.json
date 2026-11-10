@@ -23,6 +23,7 @@
       "adjudicator": {"$ref": "common-v2.schema.json#/$defs/personId"},
       "adjudicated_on": {"$ref": "common-v2.schema.json#/$defs/date"},
       "guidelines_version": {"$ref": "common-v2.schema.json#/$defs/guidelinesVersion"},
+      "duration_minutes": {"$ref": "common-v2.schema.json#/$defs/durationMinutes"},
       "sources": {
         "description": "The ratings adjudicated: rater id and SHA-256 of that rating entry (canonical JSON).",
         "type": "array",
