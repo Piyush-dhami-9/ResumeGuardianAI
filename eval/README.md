@@ -7,7 +7,8 @@ scoring, extraction or preprocessing.
 ```
 eval/
   README.md                 # this file
-  guidelines.md             # annotation guidelines v2.1 (rating table, adjudication rules, pilot protocol)
+  guidelines.md             # annotation guidelines v2.2 draft (rating table, adjudication rules, pilot protocol)
+  guidelines-v2.1.md        # v2.1, preserved unchanged for records annotated under it
   guidelines-v2.0.md        # v2.0, preserved unchanged for records annotated under it
   guidelines-v1.0.md        # v1.0, preserved unchanged for records annotated under it
   DATA_POLICY.md            # consent, anonymisation, retention and deletion

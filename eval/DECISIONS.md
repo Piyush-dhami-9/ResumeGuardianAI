@@ -9,6 +9,11 @@ Every evaluation report built with guidelines 2.x lists the decisions still pend
 drafted into guidelines 2.1 and marked *Owner proposal* below. A proposal is **not an approval**:
 its status stays `Pending` until the owner approves the final documents.
 
+**Owner directions.** On 2026-11-08 the project owner also gave policy directions for D11a, D7g and
+D7i. They are drafted into guidelines 2.2 and marked *Owner direction* below. A direction is **not
+an approval** either: the three decisions stay `Pending`, and their rules stay marked provisional.
+Guidelines 2.1 is preserved unchanged in `guidelines-v2.1.md`.
+
 **How to record a decision**
 
 1. Change the status cell to `Approved YYYY-MM-DD (<owner id>)`, or to
@@ -36,7 +41,7 @@ Phase 5.2C decision review and the owner's pilot requirements.
 
 ## Register
 
-| ID | Decision | Default in guidelines 2.1 (draft) | Where | Needed by | Depends on | Status |
+| ID | Decision | Default in guidelines 2.2 (draft) | Where | Needed by | Depends on | Status |
 | --- | --- | --- | --- | --- | --- | --- |
 | D1 | Annotators, raters and adjudicators; whether the rule developer may annotate or adjudicate | *Owner proposal:* two independent annotators per item, at least one not the developer. Developers flagged with `is_developer` and reported | manifest, guidelines §8 | pilot | — | Pending |
 | D2 | Document sources; who writes synthetic documents | *Owner proposal:* a separate synthetic document creator who does not annotate (see D18). No real documents; `DATA_POLICY.md` §1 order. Authorship is needed for the pilot; real sources only before real data | `DATA_POLICY.md` | pilot | D18 | Pending |
@@ -50,16 +55,16 @@ Phase 5.2C decision review and the owner's pilot requirements.
 | D7d | Degree status when completion is not stated | *Owner proposal:* completion never inferred; a passed expected date is `in_progress` ("completion not established"), with a note | guidelines §3 | pilot | D17 | Pending |
 | D7e | Dates without months | *Owner proposal:* July–June for year-only ranges, with dates recorded as written (year precision marks imputed months). Single year = 6 months; season = 3 months | guidelines §4 | pilot | D17 | Pending |
 | D7f | Skills named only in job responsibilities | *Owner proposal:* tagged separately. `required`, with `responsibility_only: true` on every mention | guidelines §5, `job-v2` | pilot | — | Pending |
-| D7g | 0–4 rating anchors and the `core` definition | *Owner proposal:* non-overlapping anchors. Score = the highest row of one table that holds; raters establish core themselves (title or "mandatory"); preferred skills never change the score | guidelines §5, §6 | pilot | D7f, D7i | Pending |
+| D7g | 0–4 rating anchors and the `core` definition | *Owner direction:* "other required skills met" counts distinct canonical skills once each. Responsibility-only required skills are included; core, preferred and negated skills are excluded. With no other required skills the share is 100 %. Core skills are evaluated separately, and the score thresholds are unchanged. Builds on the earlier *Owner proposal:* non-overlapping anchors, where score = the highest row of one table that holds, raters establish core themselves (title or "mandatory"), and preferred skills never change the score | guidelines §5, §6.1, §6.2 | pilot | D7f, D7i | Pending |
 | D7h | One-point rating disagreements | *Owner proposal:* documented adjudicator discretion. Choose one of the two scores by re-applying §6.2; never average. Enforced by validation | guidelines §7 | pilot | D1, D7g | Pending |
-| D7i | Recognised qualification equivalence in pair ratings | *Owner proposal:* documented equivalence table used by raters only; annotated levels and labels unchanged | guidelines §6.3 | pilot | D7c | Pending |
+| D7i | Recognised qualification equivalence in pair ratings | *Owner direction:* a PGDM/PGPM meets an MBA or a Master's in management or business when the resume shows a two-year programme **or** AICTE approval. The approval must be of that programme or of the institution that awards it, never an unrelated approval. `level` and `qualification_label` are unchanged, and equivalence is a pair-rating judgement only. Builds on the earlier *Owner proposal:* a documented equivalence table used by raters only, with annotated levels and labels unchanged | guidelines §6.3 | pilot | D7c | Pending |
 | D7j | Spoken languages | *Owner requirement:* independent of target jobs. Drafted as: always annotated, as `Language: <name>`, on every resume and job | guidelines §2, §5 | pilot | — | Pending |
 | D8 | Annotation tooling | *Owner proposal:* CLI-generated packets (`export-task` / `import-task`) | `workflow.py` | pilot | D6, D16 | Pending |
 | D9 | Audit mechanism | *Owner proposal:* preserve original annotations and the existing audit process (hash-chained `audit.jsonl`, cross-anchored run logs; MAC key and off-machine anchors optional) | `audit.py` | pilot | D14 | Pending |
 | D10a | Test fraction | No default: `assign-splits` requires `--test-fraction` (the audit proposed 0.4) | CLI | real data | D3 | Pending |
 | D10b | Held-out test-run budget | 1 run per freeze (`manifest.test_policy.max_runs_per_freeze`); more only by a logged `authorize-test-run` grant | `heldout.py` | real data | D14 | Pending |
 | D10c | Split stratification | No default. Separate keys per folder are supported (`--stratify-resumes`, `--stratify-jobs`) | `splitting.py` | real data | D3, D10a | Pending |
-| D11a | Pilot agreement targets (skill F1 ≥ 0.80, context and importance agreement ≥ 0.85, education ≥ 0.90, experience within ±3 months ≥ 80 %, pair ordinal α ≥ 0.67) | Agreement is computed and reported; the targets are in no code or report | 5.2A audit §8 | pilot | D6, D7a–D7j, D11e, D15 | Pending |
+| D11a | Pilot agreement targets (skill F1 ≥ 0.80, context and importance agreement ≥ 0.85, education ≥ 0.90, experience within ±3 months ≥ 80 %, pair ordinal α ≥ 0.67) | *Owner direction:* keep these targets, and report raw counts and denominators with every percentage. For experience, a one-sided missing figure is a miss and is never excluded. Both figures missing is "jointly unquantifiable", reported separately. Two figures agree when they differ by 3 months or less. Agreement is computed and reported; the targets and the one-sided rule are in no code or report yet | 5.2A audit §8, guidelines §8.1, `agreement.py` | pilot | D6, D7a–D7j, D11e, D15 | Pending |
 | D11b | Near-duplicate threshold | Word 5-shingle Jaccard ≥ 0.8, warning only. **Differs from the audit proposal** (Jaccard ≥ 0.5 or TF-IDF cosine ≥ 0.8; the cosine part is not implemented) | `duplicates.NEAR_DUPLICATE_THRESHOLD` | real data | D2, D3, D15 | Pending |
 | D11c | Retention period for consented documents | 12 months after collection or the end of the project, whichever is earlier | `DATA_POLICY.md` §7 | real data | D2 | Pending |
 | D11d | Minimum sample sizes for reporting | 10 units for κ, α, agreement intervals, category tables and component correlations; 5 resumes × 3 jobs for the crossed bootstrap | `agreement.MIN_UNITS`, `harness.MIN_*` | provisional OK | — | Pending |
@@ -75,6 +80,30 @@ Phase 5.2C decision review and the owner's pilot requirements.
 | D20 | Evaluation tolerances for the application | `EXPERIENCE_TOLERANCE_MONTHS = 6`, `NDCG_K = 5` | `harness.py` | real data | D7e | Pending |
 | D21 | Pseudonym mapping and retention of non-document records | Not defined: who `ann01` is; how long packets, reports and audit logs are kept | `DATA_POLICY.md` | real data | D11c | Pending |
 | D22 | Consent template | None exists; `DATA_POLICY.md` §1 lists what consent must cover | — | real data | D2, D11c | Pending |
+
+## Dependencies of the guidelines 2.2 directions
+
+The directions for D7g, D7i and D11a change no "Depends on" cell. The links below are why the
+decisions should be approved together.
+
+* **D7g → D7f.** The D7g count now names responsibility-only skills explicitly, so it relies on
+  D7f's rule that such skills are `required`. Raters apply that rule themselves, from the job text;
+  they never see the `responsibility_only` tag. If D7f were rejected (say, duty-only skills
+  treated as preferred), the D7g direction would count skills that are no longer required. Approve
+  D7f and D7g together, or revise D7g. The duty-plus-preferred-list case (open point under D7g)
+  belongs to both.
+* **D7g → D7i.** The education column of §6.2 uses the §6.3 equivalents. Under 2.2 an unrelated
+  AICTE approval no longer establishes equivalence, so such a pair has education *not met* and
+  scores at most 2. The thresholds are not affected.
+* **D7i → D7c.** D7i assumes that PGDM and PGPM map to `Diploma`, with the wording kept in
+  `qualification_label` (D7c). If D7c mapped them to `Master`, every PGDM would meet an MBA
+  requirement through its level alone, and the D7i conditions would never apply. 2.2 does not
+  change the §3 mapping table. It rewords only the one-year PG Diploma row of the §6.3 table.
+* **D7h → D7g.** One-point adjudication re-applies §6.2, so adjudicators use the D7g count too.
+* **D11a targets.** The targets measure the rules of D6, D7a–D7j and D11e on the pilot of D15, as the
+  register states. The experience target depends on D7e, which says how months are counted. Its
+  ±3 months applies between annotators. It is not D20's ±6-month tolerance for the application,
+  which 2.2 leaves unchanged.
 
 ## Review of every decision
 
@@ -180,9 +209,27 @@ listing 10 skills, with 2 missing, fitted both 3 and 4) and relied on `core` mar
 never see. 2.1 uses one table: the score is the highest row whose conditions hold, so each pair
 fits exactly one score. Raters establish core skills themselves (named in the title or called
 mandatory). Preferred skills no longer raise a score: v2.0 allowed one point, which would make the
-table ambiguous again. *Owner proposal:* non-overlapping relevance anchors. *Recommend:* approve
-the table for the pilot, and revise the thresholds only from the pilot's disagreement analysis.
-*Depends on:* D7f, D7i.
+table ambiguous again. *Owner proposal:* non-overlapping relevance anchors.
+
+*Owner direction (2026-11-08, drafted in guidelines 2.2 §6.1, not an approval):*
+* "Other required skills met" counts the distinct canonical required skills that are not core.
+* It includes responsibility-only skills.
+* Each skill counts once, however often it is mentioned.
+* Core, preferred and negated skills are excluded.
+* With no other required skills the share is 100 %.
+* Core skills stay a separate condition.
+* The thresholds (80 / 60 / 30 % and 1.00 / 0.75 / 0.40) are unchanged.
+
+*Effect:* in the second worked example in §6.2, the rule gives 2 of 3 = 66.7 %, which is score 3.
+Leaving out the responsibility-only skill would give 50 % (score 2). Counting mentions would give
+80 % (score 4).
+
+*Open point for the owner.* Take a skill named in the duties and also in a preferred list ("you
+will use Redis"; "Redis is a plus"). It is not responsibility-only under D7f. §5 does not say
+whether its duty mention is annotated `required`, so 2.2 does not say whether it enters this count.
+
+*Recommend:* approve the direction, and settle the open point together with D7f. Revise the
+thresholds only from the pilot's disagreement analysis. *Depends on:* D7f, D7i.
 
 **D7h. One-point disagreements.** *Controls:* how 1-point rating splits are resolved. *Effect:* the
 adjudicated rating on roughly a third of pairs. Validation already requires one of the two scores.
@@ -196,8 +243,32 @@ differently named degree requirement in ratings (e.g. a two-year PGDM for "MBA r
 *Effect:* removes rating splits that come from policy rather than fit, without changing the
 annotated `level`. Equivalence needs evidence: a PGDM is equivalent only when a two-year programme
 or AICTE approval is stated. *Owner proposal:* preserve Indian qualification labels and document
-recognised equivalence for pair evaluation. *Recommend:* approve the §6.3 table for the pilot,
-and extend it from pilot cases. *Depends on:* D7c.
+recognised equivalence for pair evaluation.
+
+*Owner direction (2026-11-08, drafted in guidelines 2.2 §6.3, not an approval):*
+* A two-year programme **or** stated AICTE approval is sufficient.
+* At least one of the two must be supported by evidence in the resume.
+* The AICTE approval must be of that PGDM/PGPM programme, or of the institution that awards it.
+  An unrelated approval, such as that of the candidate's B.Tech college, does not count.
+* `level` and `qualification_label` are unchanged.
+* Equivalence stays a pair-rating judgement only.
+
+The 2.1 row already accepted either condition. What 2.2 adds is the evidence requirement and the
+scope of the approval.
+
+*Points the direction leaves open, drafted conservatively in 2.2:*
+1. *Dates as evidence.* Whether start and end dates alone show a two-year programme is not
+   settled. Raters apply the §6.2 uncertainty rule.
+2. *Other bodies.* Approval or accreditation by a body other than AICTE does not meet the approval
+   condition, because the direction names only AICTE.
+3. *One-year programmes.* Either condition is enough, so a PGDM/PGPM stated to be one year long
+   still qualifies if AICTE approval of it is stated. To keep the rows of §6.3 from conflicting,
+   2.2 limits the one-year "PG Diploma" row to diplomas other than a PGDM or PGPM.
+4. *Other Master's requirements.* A Master's requirement in another field, or one naming no field,
+   is not met by a PGDM/PGPM under the table as written.
+
+*Recommend:* approve the direction and confirm points 1–4 for the pilot. Extend the table from
+pilot cases. *Depends on:* D7c.
 
 **D7j. Spoken languages.** *Controls:* whether languages such as Hindi or German are skills.
 *Effect:* v2.0 annotated them "only if the job asks", which resume annotators cannot know. 2.1
@@ -240,11 +311,42 @@ fraction. Crossing three resume keys produced cells too small to fill and unders
 **D11a. Pilot agreement targets.** *Controls:* the bar the pilot must clear before the guidelines
 are accepted. *Effect:* a missed target triggers a guidelines revision and a fresh pilot batch on
 new items. At pilot size, education ≥ 0.90 on 10 resumes allows at most one disagreement.
-Experience agreement leaves out documents where only one annotator gave a figure, and those are
-counted separately. *Recommend:* register the audit values before the pilot, with two additions:
-a one-sided missing experience figure counts as a miss, and a miss leads first to reading the
-disagreement list, revising only when the disagreements share a cause. *Depends on:* D6,
-D7a–D7j, D11e, D15.
+
+*Owner direction (2026-11-08, drafted in guidelines 2.2 §8.1, not an approval):*
+* The five targets are kept as proposed.
+* Raw counts and denominators are shown with every percentage.
+* For experience, a one-sided missing figure counts as a miss and is never silently excluded.
+* Both figures missing is "jointly unquantifiable", reported separately.
+* Two figures agree when they differ by no more than 3 months.
+
+In the worked example in §8.1, this gives 7 of 9 (77.8 %), a miss. Dropping the one-sided resume
+would have given 7 of 8 (87.5 %), a pass.
+
+*Two clarifications added in drafting*, for the owner to confirm:
+* a target is met on the unrounded fraction;
+* context agreement and importance agreement are two separate figures, each ≥ 0.85, as in the
+  5.2A audit.
+
+*Not yet implemented.* `agreement.py` reports `experience.experience_months.within_3` over
+resumes with both figures only. It reports `experience_months_missing_for_one` separately, and it
+does not count jointly unquantifiable resumes. The D11a figure can be derived from these fields:
+* agreeing = `within_3` × `n`;
+* denominator = `n` + `experience_months_missing_for_one`;
+* jointly unquantifiable = `documents` − `n` − `experience_months_missing_for_one`.
+
+Reporting it directly, with the targets, is an evaluation change that needs approval.
+
+*Open points for the owner:*
+1. Which skill F1 the target uses. The draft reads it as both the resume used-skill set F1
+   (`used_skill_set`) and the job skill set F1 (`skill_set`), over all skills, in and outside the
+   database.
+2. Whether a target applies to each annotator pair or to all pairs pooled. Reports are per pair,
+   and this matters only if the pilot uses more than two annotators.
+3. The miss procedure recommended below is not part of the direction, so 2.2 does not contain it.
+
+*Recommend:* register the targets as directed before the pilot, and confirm open points 1–3. Add
+a miss procedure: a miss leads first to reading the disagreement list, and to a revision only when
+the disagreements share a cause. *Depends on:* D6, D7a–D7j, D11e, D15.
 
 **D11b. Near-duplicate threshold.** *Controls:* when two documents in different splits raise a
 leakage warning. *Effect:* missed near-duplicates leak test content into dev without any warning.

@@ -37,6 +37,10 @@ V1 = EVAL / "examples" / "illustrative"
 V2 = EVAL / "examples" / "illustrative-v2"
 #: guidelines-v2.0.md is the 2.0 text exactly as committed in 893b482; it must never change.
 V20_SHA256 = "4acb7a17778287a46f9c8ad947513836a7b79a2756e0b8595e3812e46d97085f"
+#: guidelines-v2.1.md is the 2.1 draft exactly as it stood before 2.2 was drafted; it must never change.
+V21_SHA256 = "13d8a259678426a14fc881cbdee231511c3021a0ff5d93f52b5d7f513a970f6b"
+#: The change log at the end of the current guidelines (it may quote superseded wording).
+CHANGE_LOG = "\n## Changes from v"
 
 
 @pytest.fixture(autouse=True)
@@ -231,14 +235,16 @@ def test_v21_reports_list_pending_decisions(syn21: Path) -> None:
 
 
 def test_guideline_versions_are_preserved() -> None:
-    assert (EVAL / "guidelines.md").read_text().startswith("# Annotation guidelines, v2.1\n")
+    assert (EVAL / "guidelines.md").read_text().startswith("# Annotation guidelines, v2.2\n")
+    assert (EVAL / "guidelines-v2.1.md").read_text().startswith("# Annotation guidelines, v2.1\n")
     assert (EVAL / "guidelines-v2.0.md").read_text().startswith("# Annotation guidelines, v2.0\n")
+    assert file_sha256(EVAL / "guidelines-v2.1.md") == V21_SHA256
     assert file_sha256(EVAL / "guidelines-v2.0.md") == V20_SHA256
 
 
 def test_the_six_review_conflicts_are_resolved() -> None:
     text = (EVAL / "guidelines.md").read_text()
-    rules = text.split("## Changes from v2.0")[0]  # the change log may quote the old wording
+    rules = text.split(CHANGE_LOG)[0]  # the change log may quote the old wording
     # C1, C2: no resume rule depends on a target job
     assert "unless the job asks" not in rules and "target domain" not in rules
     assert "`Language: <name>`" in rules and "never from a job" in rules
@@ -305,14 +311,18 @@ def test_register_dependencies_and_owner_proposals() -> None:
         for dependency in dependencies:
             assert dependency.split("–")[0] in register, (decision, dependency)
     proposed = {d for d, cells in rows.items() if cells[2].startswith("*Owner proposal:*")}
-    assert {"D1", "D2", "D4", "D5", "D6", "D7a", "D7b", "D7c", "D7d", "D7e", "D7f", "D7g", "D7h", "D7i",
+    assert {"D1", "D2", "D4", "D5", "D6", "D7a", "D7b", "D7c", "D7d", "D7e", "D7f", "D7h",
             "D8", "D9", "D15", "D16", "D18", "D19"} == proposed
+    # D7g and D7i were owner proposals and now carry owner directions (guidelines 2.2); D11a is a direction
+    directed = {d for d, cells in rows.items() if cells[2].startswith("*Owner direction:*")}
+    assert directed == {"D7g", "D7i", "D11a"}
+    assert all("*Owner proposal:*" in rows[d][2] for d in ("D7g", "D7i"))
     assert "`2026-11-08`" in rows["D17"][2] and "explicit project-owner approval" in rows["D17"][2]
     assert "not an approval" in text and decisions.pending() == [d for d in register if d != "D17"]
 
 
 def test_pilot_reference_date_is_stated_consistently() -> None:
-    rules = (EVAL / "guidelines.md").read_text().split("## Changes from v2.0")[0]
+    rules = (EVAL / "guidelines.md").read_text().split(CHANGE_LOG)[0]
     assert "provisional, D17" not in rules
     section1 = rules.split("## 1. General", 1)[1].split("## 2.", 1)[0]
     section8 = rules.split("## 8. Pilot protocol", 1)[1]

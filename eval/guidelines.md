@@ -1,9 +1,9 @@
-# Annotation guidelines, v2.1
+# Annotation guidelines, v2.2
 
-For schema 2.0 datasets. Earlier versions are preserved unchanged: version 2.0 in
-[`guidelines-v2.0.md`](guidelines-v2.0.md) and version 1.0 in [`guidelines-v1.0.md`](guidelines-v1.0.md).
-Records keep the `guidelines_version` they were annotated under. What changed from 2.0 is listed
-at the end.
+For schema 2.0 datasets. Earlier versions are preserved unchanged: version 2.1 in
+[`guidelines-v2.1.md`](guidelines-v2.1.md), version 2.0 in [`guidelines-v2.0.md`](guidelines-v2.0.md)
+and version 1.0 in [`guidelines-v1.0.md`](guidelines-v1.0.md). Records keep the
+`guidelines_version` they were annotated under. What changed from 2.1 is listed at the end.
 
 Rules marked **(provisional, D…)** are the defaults drafted for the synthetic pilot, many of them
 proposed by the project owner. They are **not approved policy** until the project owner records
@@ -235,8 +235,15 @@ below yourself from the two texts.
   "CA required") or a work authorisation the job states as mandatory.
 * **Met:** a requirement is met only with evidence in the resume. A clear equivalent technology
   counts (MySQL for "a SQL database"); a different technology does not (Java for Python).
-* **Other required skills met:** the share of the required skills that are *not* core which the
-  resume meets. If the job has no such skills, the share is 100 %.
+* **Other required skills met (provisional, D7g):** met ÷ other required skills, where:
+  * **other required skills** are the distinct required skills that are not core. They include
+    skills named only in the responsibilities (§5), which are required;
+  * **each distinct canonical skill counts once**, however often the job mentions it, and is met
+    once if the resume meets it. "SQL" in the requirements list and again in the duties is one
+    skill;
+  * core skills, preferred skills and negated skills are never in this count. Core skills are
+    evaluated separately, in the "Core skills" column of §6.2;
+  * if the job has no other required skills, the share is 100 %.
 * **Experience ratio:** the candidate's counted experience (§4 rules) divided by the job's
   minimum years. If the job states no minimum, every experience condition holds.
 * **Education** is *met* when the candidate's highest completed qualification is at or above one
@@ -274,6 +281,32 @@ and AWS, but not dbt, with 3 years.
 * Score 4 fails (75 % < 80 %; 0.75 < 1.00). Score 3 holds (75 % ≥ 60 %; 0.75 ≥ 0.75).
 * **Score 3.**
 
+**Worked example: responsibility-only skills and repeated mentions (fictional, D7g).** The job
+"Backend Developer" says "Python is a must". Its requirements list names SQL and Docker. Its
+duties say "write SQL queries", "deploy services on Kubernetes" and "maintain the Kubernetes
+clusters". It adds "Redis is a plus", "No Java needed" and 3+ years. It states no education
+requirement. The resume shows Python, SQL, Kubernetes and Redis, but not Docker, with 4 years.
+
+| Skill | Mentions | Counted as |
+| --- | --- | --- |
+| Python | 1 ("a must") | core: evaluated separately, not in the count |
+| SQL | 2 (requirements list, duties) | other required: **one** skill |
+| Docker | 1 (requirements list) | other required |
+| Kubernetes | 2 (duties only) | other required, responsibility-only: **one** skill |
+| Redis | 1 ("a plus") | preferred: not in the count |
+| Java | 1 ("not needed") | negated: not in the count |
+
+* Core: Python is met.
+* Other required skills met: SQL and Kubernetes, but not Docker = **2 of 3 = 66.7 %**.
+* Experience ratio: 4 ÷ 3 = 1.33. No education requirement, so education is met.
+* Score 4 fails (66.7 % < 80 %). Score 3 holds (66.7 % ≥ 60 %; 1.33 ≥ 0.75). **Score 3.** Redis
+  can be mentioned in the rationale; it does not change the score.
+* Two readings this rule excludes. Leaving out the responsibility-only Kubernetes would give
+  1 of 2 = 50 %, so score 2. Counting mentions instead of skills would give 4 of 5 mentions =
+  80 %, so score 4.
+* If the title were "Kubernetes Engineer", Kubernetes would be core, so it would be evaluated
+  separately. The count would then be SQL and Docker: 1 of 2 = 50 %.
+
 ### 6.3 Recognised qualification equivalence (provisional, D7i)
 
 When a job requires a degree, raters accept these equivalents. The annotated `level` and
@@ -281,8 +314,8 @@ When a job requires a degree, raters accept these equivalents. The annotated `le
 
 | Candidate's qualification (as written) | Meets a requirement for | Only when |
 | --- | --- | --- |
-| PGDM / PGPM, two-year full-time | MBA, or a Master's in management or business | the resume states a two-year programme or AICTE approval; otherwise equivalence is not established |
-| PG Diploma, one year | no Master-level requirement | — |
+| PGDM / PGPM | MBA, or a Master's in management or business | the resume shows **at least one** of: (a) the programme is two years long; (b) AICTE approval of that PGDM/PGPM programme or of the institution that awards it. Otherwise equivalence is not established |
+| PG Diploma, one year, other than a PGDM or PGPM | no Master-level requirement | — |
 | Three-year Bachelor (B.Sc., B.Com, BCA, BBA, B.A.) | "Bachelor's degree" | unless the job says "four-year degree" |
 | B.Tech or B.E. by lateral entry after a polytechnic diploma | Bachelor | — |
 | Integrated M.Tech or dual degree | Master, and Bachelor | — |
@@ -292,6 +325,33 @@ When a job requires a degree, raters accept these equivalents. The annotated `le
 When an equivalent decides the education condition, name the table row in the `rationale`. If a
 condition in the last column is not shown, equivalence is not established: treat the requirement
 as not met and set `confidence: "low"`.
+
+**PGDM / PGPM conditions (provisional, D7i).**
+* Either condition is enough on its own, and neither is needed as well as the other.
+* **Evidence is required.** The condition must be stated in the resume. Never assume it from the
+  qualification's name, the institution's reputation or general knowledge.
+* **Two-year programme:** the resume states the duration ("two-year PGDM", "PGPM (2 years)").
+  This draft does not settle whether start and end dates alone show a two-year programme. If they
+  are the only evidence, apply the uncertainty rule in §6.2 and explain it in `uncertainty`.
+* **AICTE approval** counts only when it applies to the PGDM/PGPM programme itself, or to the
+  institution that awards it. Approval of a different programme or institution does not count,
+  for example the AICTE approval of the college where the candidate took a B.Tech. Approval or
+  accreditation by any other body does not meet condition (b).
+* **Annotation never changes.** The qualification keeps `level: Diploma` and its
+  `qualification_label` as written (§3), whether or not equivalence is established.
+
+**Worked examples (fictional, D7i).** Each job states "MBA required". Annotated as `level: Diploma`
+and `qualification_label` "PGDM" or "PGPM" in every case.
+
+| Resume says | Condition shown | Equivalence | Education |
+| --- | --- | --- | --- |
+| "Two-year PGDM in Finance, Institute B" | (a) duration | established | met; the rationale names the PGDM/PGPM row |
+| "PGPM, Institute C, an AICTE-approved programme" | (b) approval of this programme | established | met; the rationale names the PGDM/PGPM row |
+| "PGDM in Marketing, Institute D" | none | not established | not met; `confidence: "low"` |
+| "B.Tech, College E (AICTE-approved)" and "PGDM, Institute F" | none: the approval is for College E's B.Tech, not the PGDM | not established | not met; `confidence: "low"` |
+
+In the last two rows education is not met, so the score is at most 2, whatever else is met
+(§6.2).
 
 ### 6.4 Components, rationale and evidence
 
@@ -350,26 +410,65 @@ as not met and set `confidence: "low"`.
 * **Records:** CLI packets only **(provisional, D8)**; durations recorded per item (D16);
   disagreements logged before adjudication (D19); originals never edited.
 
-## Changes from v2.0
+### 8.1 Pilot agreement targets (provisional, D11a)
 
-* Section 0: per-item `duration_minutes` (D16) and the independence of the synthetic document
-  creator (D18).
-* Section 1: a single reference date, 2026-11-08, for every pilot document (D17, approved).
-* Section 2: spoken languages are always annotated, as `Language: <name>`, independently of any
-  job (D7j, replacing "unless the job asks for them"). Academic exposure and professional usage are
-  separated by `section`, with the derived evidence classes (D7a).
-* Section 3: added rows to the mapping table (B.Arch, B.Pharm, MBBS, LLB, M.Phil, PGPM, CS, CMA).
-  Labels are never changed for equivalence (D7i). Completion is never inferred, so a passed
-  expected date is now `in_progress` with a note (D7d; v2.0 said `completed`).
-* Section 4: employment types kept separate. The volunteer rule is judged from the resume, not a
-  job (D7b, replacing "in the target domain"). Dates are recorded as written, with year precision
-  marking imputed months. New single-year and season-only rules (D7e).
-* Section 5: the `responsibility_only` tag (D7f, restoring the audit's tag); an objective `core`
-  definition; "or equivalent" qualifications versus equivalent experience.
-* Section 6: raters establish every fact themselves, with no hidden `core` marks. One
-  non-overlapping score table (the score is the highest row whose conditions hold). Preferred
-  skills no longer raise the score (v2.0 allowed one point). Recognised qualification equivalence
-  for ratings (D7i). Component definitions aligned with the table.
-* Section 7: disagreement lists logged before adjudication (D19); a documented tie-break for
-  one-point disagreements (D7h).
-* Section 8 (new): the pilot protocol (D15).
+These targets set how the pilot is judged, and are fixed before any pilot label is seen.
+Annotators and raters do not apply them. Agreement is measured between the two independent,
+submitted records of each item, before adjudication.
+
+| Measure | Target | Reported as |
+| --- | --- | --- |
+| Skill F1 between annotators | ≥ 0.80 | F1 with the shared skills and each annotator's skill count: F1 = 2 × shared ÷ (A's skills + B's skills) |
+| Context agreement (resume mentions both annotators found) | ≥ 0.85 | agreeing mentions of matched mentions |
+| Importance agreement (job skills both annotators found) | ≥ 0.85 | agreeing skills of shared skills |
+| Education agreement (highest completed level, per resume) | ≥ 0.90 | agreeing resumes of doubly annotated resumes |
+| Experience within ±3 months | ≥ 80 % | agreeing resumes of the experience denominator below, with jointly unquantifiable resumes reported separately |
+| Pair ordinal Krippendorff's α (overall score) | ≥ 0.67 | α with the number of rated pairs and its 95 % interval |
+
+* **Counts with every figure.** Every percentage or share is reported with its raw count and
+  denominator, e.g. "7 of 9 (77.8 %)". A target is met when the unrounded fraction reaches it;
+  rounding never decides.
+* **Experience agreement.** For each doubly annotated resume, compare the two `experience_months`
+  figures:
+
+  | The two figures | Class | In the denominator | Agrees |
+  | --- | --- | --- | --- |
+  | both given, differing by 3 months or less | agreement | yes | yes |
+  | both given, differing by more than 3 months | miss | yes | no |
+  | one given, the other `null` | miss (one-sided missing) | yes | no |
+  | both `null` | jointly unquantifiable | no | — |
+
+  Experience agreement = agreeing resumes ÷ (resumes with both figures + resumes with one figure).
+  A one-sided missing figure is never excluded. Jointly unquantifiable resumes are reported
+  separately, as a count of the doubly annotated resumes.
+
+**Worked example (fictional, D11a).** Ten pilot resumes, each annotated by two annotators:
+
+| Resumes | Annotator A | Annotator B | Difference | Class |
+| --- | --- | --- | --- | --- |
+| R1–R6 | various | various | 0–2 months | agreement |
+| R7 | 30 | 33 | 3 months | agreement (the limit is inclusive) |
+| R8 | 24 | 30 | 6 months | miss |
+| R9 | 18 | `null` | — | miss (one-sided missing) |
+| R10 | `null` | `null` | — | jointly unquantifiable |
+
+* Experience within ±3 months: **7 of 9 (77.8 %)**. The target of 80 % is **not met**.
+* Jointly unquantifiable: **1 of 10** resumes, reported separately.
+* Silently dropping R9 would give 7 of 8 (87.5 %) and pass the target. That reading is excluded.
+
+## Changes from v2.1
+
+The changes from v2.0 to v2.1 are listed at the end of [`guidelines-v2.1.md`](guidelines-v2.1.md).
+Every rule below follows a project-owner direction and stays provisional. None is approved.
+
+* Section 6.1: the count of other required skills is defined (D7g). It includes responsibility-only
+  skills, counts each distinct canonical skill once, and excludes core, preferred and negated
+  skills. Core skills stay a separate condition. The score thresholds in §6.2 are unchanged.
+  A second worked example was added to §6.2.
+* Section 6.3: the PGDM/PGPM row (D7i) needs evidence in the resume of at least one condition: a
+  two-year programme, or AICTE approval of that programme or the institution that awards it. An
+  unrelated approval does not count. The one-year PG Diploma row now names diplomas other than a
+  PGDM or PGPM. `level` and `qualification_label` are unchanged. Worked examples were added.
+* Section 8.1 (new): the pilot agreement targets (D11a), with raw counts and denominators. A
+  one-sided missing experience figure counts as a miss. Jointly unquantifiable experience is
+  reported separately. The limit for experience agreement is ±3 months.
