@@ -339,20 +339,43 @@ Five are resolved inside the answers above:
 * issue 6, stated-experience categories with no cases: Q14.
 
 Issue 8 is resolved partly in Q13 (education records missed by one annotator) and partly below.
-Issues 4 and 8 are recorded here:
+Issues 4, 7 and 8 are recorded here:
 * **Job-description negation agreement (issue 4).**
   * A separate mandatory reporting metric: binary polarity, negated versus non-negated.
   * It reports raw agreement, confusion counts and the denominator, per job description and in
     aggregate. No pass/fail threshold is approved for it.
   * Positive importance agreement stays restricted to non-negated skills. The legacy three-way
     metric stays supplementary. No schema field and no S14.
+* **Referral authority and mandatory referral (issue 7).** *Owner direction — Pending.*
+  1. Every disagreement on an evaluation-relevant document or pair field is automatically referred
+     for adjudication.
+  2. Either annotator may request referral of a unanimous item.
+  3. The data steward may initiate referral of a unanimous item when there is a documented policy
+     reason.
+  4. The data steward records and routes referrals but must not act as the adjudicator.
+  5. D19 records the referral before blind Stage 1 assessment, without exposing original
+     submissions or ratings.
+  6. No referral may be silently suppressed.
+
+  These rules apply alongside the existing two-stage blind adjudication procedure (Q3, Q4, Q11).
+  The original annotator submissions are preserved immutably. This direction does not authorize
+  implementing the referral workflow.
 * **General experience cutoff (issue 8).** The ongoing-month rule counts through the last complete
   calendar month before the reference date. For the 2026-11-08 reference date this is October 2026.
   That is an example for that date, not a permanently hard-coded cutoff.
 
-**Open point (issue 7).** The resolution supplied does not say who may formally refer an item for
-adjudication (a rater, the data steward, or automatically for every disagreement). Q3 and Q11 apply
-to "formally referred" items, so this remains open for the owner.
+### D23 — Eligibility and missing-value policy
+
+*Owner direction — Pending.* This clarifies how D23 is applied. It does not change D23's approved
+wording, its 80 % threshold, its ±3-month tolerance or its approval date.
+
+1. Include every experience item with a valid numeric adjudicated reference.
+2. Missing, omitted or non-numeric annotator estimates count as incorrect when the adjudicated
+   reference is valid.
+3. Exclude cases without a reliable adjudicated reference.
+4. Report excluded and unadjudicable cases separately, alongside each annotator's eligible
+   denominator.
+5. Calculate accuracy independently for each annotator. Never pool results.
 
 ## Review of every decision
 
