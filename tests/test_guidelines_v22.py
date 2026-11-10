@@ -2,7 +2,8 @@
 
 The tests re-derive every worked example from the rule as the guideline states it, and check that
 the guideline text gives the same result. They also check that 2.1 is preserved byte for byte, that
-nothing outside the three directed rules changed, and that no decision was approved. No label,
+nothing outside the three directed rules changed, and that the directions approved no decision
+(only D17 and the separately approved D23 are Approved). No label,
 document or pilot item is generated: the example values are the fictional ones printed in the
 guideline itself.
 """
@@ -82,10 +83,13 @@ def test_directed_rules_stay_provisional_and_nothing_is_approved() -> None:
 
 def test_register_records_directions_not_approvals() -> None:
     register = decisions.register()
-    assert {d for d, status in register.items() if status.startswith("Approved")} == {"D17"}
+    # the 2.2 directions approve nothing; D23 was added and approved separately by the owner on 2026-11-09
+    approved = {"D17", "D23"}
+    assert {d for d, status in register.items() if status.startswith("Approved")} == approved
     assert register["D17"] == "Approved 2026-11-08 (owner)"
-    assert all(register[d] == "Pending" for d in register if d != "D17")
-    assert len(register) == 37  # no decision added or removed
+    assert register["D23"] == "Approved 2026-11-09 (owner)"
+    assert all(register[d] == "Pending" for d in register if d not in approved)
+    assert len(register) == 38  # the 37 decisions of 2.2, plus D23
     text = (EVAL / "DECISIONS.md").read_text(encoding="utf-8")
     intro = text.split("## Register", 1)[0]
     assert "D11a, D7g and" in intro and "D7i" in intro and "not\nan approval" in intro

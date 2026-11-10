@@ -300,8 +300,10 @@ def test_rating_rows_are_nested_so_each_pair_has_one_score() -> None:
 def test_register_dependencies_and_owner_proposals() -> None:
     text = (EVAL / "DECISIONS.md").read_text()
     register = decisions.register()
-    assert len(register) == 37 and register["D17"] == "Approved 2026-11-08 (owner)"
-    assert {status for d, status in register.items() if d != "D17"} == {"Pending"}
+    approved = {"D17", "D23"}  # D23 added and approved by the owner on 2026-11-09
+    assert len(register) == 38 and register["D17"] == "Approved 2026-11-08 (owner)"
+    assert register["D23"] == "Approved 2026-11-09 (owner)"
+    assert {status for d, status in register.items() if d not in approved} == {"Pending"}
     rows = {cells[0]: cells for cells in ([c.strip() for c in line.strip("|").split("|")]
                                           for line in text.splitlines() if line.startswith("| D"))}
     for decision, cells in rows.items():
@@ -318,7 +320,7 @@ def test_register_dependencies_and_owner_proposals() -> None:
     assert directed == {"D7g", "D7i", "D11a"}
     assert all("*Owner proposal:*" in rows[d][2] for d in ("D7g", "D7i"))
     assert "`2026-11-08`" in rows["D17"][2] and "explicit project-owner approval" in rows["D17"][2]
-    assert "not an approval" in text and decisions.pending() == [d for d in register if d != "D17"]
+    assert "not an approval" in text and decisions.pending() == [d for d in register if d not in approved]
 
 
 def test_pilot_reference_date_is_stated_consistently() -> None:

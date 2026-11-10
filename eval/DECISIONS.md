@@ -14,6 +14,16 @@ D7i. They are drafted into guidelines 2.2 and marked *Owner direction* below. A 
 an approval** either: the three decisions stay `Pending`, and their rules stay marked provisional.
 Guidelines 2.1 is preserved unchanged in `guidelines-v2.1.md`.
 
+**Owner approval of D23.** On 2026-11-09 the project owner approved D23, independent annotator
+reference accuracy, as a new decision. D17 and D23 are the only `Approved` decisions. D20 is
+unchanged.
+
+**Phase 5.2C owner clarifications.** On 2026-11-09 the project owner answered the 20 questions of the
+Phase 5.2C policy reconciliation and resolved further review issues. They are recorded under
+"Phase 5.2C owner clarifications (2026-11-09)" below. Each is an *Owner direction — Pending*, **not
+an approval**: no status changes because of them, and none is yet drafted into the guidelines,
+schemas or code.
+
 **How to record a decision**
 
 1. Change the status cell to `Approved YYYY-MM-DD (<owner id>)`, or to
@@ -27,7 +37,8 @@ Guidelines 2.1 is preserved unchanged in `guidelines-v2.1.md`.
 
 IDs D1–D11 come from the Phase 5.2A readiness audit (§13). Letters split a decision into its
 separate questions. D12–D14 were raised during Phase 5.2B; D7i, D7j and D15–D22 come from the
-Phase 5.2C decision review and the owner's pilot requirements.
+Phase 5.2C decision review and the owner's pilot requirements. D23 was added on 2026-11-09 by
+the project owner.
 
 "Needed by" says when a decision must be made:
 * **pilot:** before the pilot starts, because it changes how pilot items are written, annotated,
@@ -80,6 +91,7 @@ Phase 5.2C decision review and the owner's pilot requirements.
 | D20 | Evaluation tolerances for the application | `EXPERIENCE_TOLERANCE_MONTHS = 6`, `NDCG_K = 5` | `harness.py` | real data | D7e | Pending |
 | D21 | Pseudonym mapping and retention of non-document records | Not defined: who `ann01` is; how long packets, reports and audit logs are kept | `DATA_POLICY.md` | real data | D11c | Pending |
 | D22 | Consent template | None exists; `DATA_POLICY.md` §1 lists what consent must cover | — | real data | D2, D11c | Pending |
+| D23 | Independent annotator reference accuracy | **Decision:** each annotator must independently achieve at least 80 % accuracy within ±3 months of the adjudicated experience reference. Accuracy is calculated and reported separately for each annotator; pooling annotators is prohibited. The eligible denominator is reported. The measure evaluates annotation accuracy; it does not alter the production ATS scoring system or D20's application tolerance. Basis: explicit project-owner approval. Not in guidelines 2.2, and no code computes it yet | — | pilot | D7e, D17 | Approved 2026-11-09 (owner) |
 
 ## Dependencies of the guidelines 2.2 directions
 
@@ -104,6 +116,243 @@ decisions should be approved together.
   register states. The experience target depends on D7e, which says how months are counted. Its
   ±3 months applies between annotators. It is not D20's ±6-month tolerance for the application,
   which 2.2 leaves unchanged.
+
+## Phase 5.2C owner clarifications (2026-11-09)
+
+**Status of this section.** Every item below is an *Owner direction — Pending*. It records the
+policy the project owner intends; it is **not an approval**, and it authorizes no change to the
+guidelines, schemas, code, tests or data. No decision status changes because of it. The only
+approval given on 2026-11-09 is D23 (see its review). Where a direction differs from the "Default in
+guidelines 2.2 (draft)" column of the register (for example D1, D7d, D7i, D11a, D11d, D16, and the
+deletion procedure in `DATA_POLICY.md` §7), that column still describes guidelines 2.2 until the
+direction is drafted into a new guidelines version and approved.
+
+### Q1. Ongoing-month experience (D17, D7e)
+
+* D17 remains limited to its already-approved reference date, `2026-11-08`. Its scope is not
+  expanded.
+* The ongoing-month rule is a separate pending rule: experience is counted through the last
+  complete calendar month before the reference date.
+
+### Q2. Application tolerance and annotator reference accuracy (D20, D23)
+
+* D20 is unchanged: the application's experience tolerance stays ±6 months.
+* D23 (approved) separately governs annotator reference accuracy: at least 80 % within ±3 months
+  of the adjudicated reference, assessed independently for each annotator.
+
+### Q3. Blind two-stage adjudication
+
+* Applies to every item formally referred for adjudication: resume documents, job descriptions,
+  pair ratings, and unanimous pair ratings referred for another reason.
+* Stage 1: a blind, independent assessment by the adjudicator, stored immutably.
+* Stage 2: both original submissions are revealed, and the final decision, rationale and evidence
+  are recorded.
+* Original assessments are never overwritten.
+
+### Q4. Order of D19 logging and adjudication (D19)
+
+1. Both annotators submit, and their records are locked.
+2. D19 records the disagreements, affected fields, source hashes and timestamps, without exposing
+   the submissions.
+3. The adjudicator performs the blind Stage 1.
+4. Stage 2 reveals both submissions and records the final determination, rationale and evidence.
+
+For a unanimous item referred for another reason, D19 records the referral reason, not a fabricated
+disagreement.
+
+### Q5. Duration (D16)
+
+* `duration_minutes` is optional under every guidelines version, including 2.1, for annotations,
+  pair ratings and adjudications.
+* A missing duration is `null`, never zero, and does not invalidate a submission.
+* Historical values are not invented and existing records are not altered.
+* Duration is supplementary metadata. It cannot affect scores, labels or thresholds.
+* Reports state the duration coverage.
+
+### Q6. Developer adjudication (D1)
+
+* Developer adjudication is prohibited for every dataset, including illustrative and pilot
+  datasets.
+* The developer may annotate when identified as a participant.
+* The CLI and the direct Python API must both reject a developer acting as adjudicator.
+* An independent adjudicator is mandatory.
+
+### Q7. Preferred and responsibility-only skills (D7f, D7g)
+
+* Explicit preferred classification takes precedence unless the skill is separately required.
+* Preferred list plus responsibilities, without separate required evidence: preferred.
+* Required list plus preferred list plus responsibilities: required.
+* Responsibilities only: responsibility-only required.
+* Required list plus responsibilities: required.
+* Responsibility-only skills count once per distinct canonical skill in the non-core denominator.
+  Preferred, negated and core skills are excluded from that denominator.
+* `responsibility_only` is true only when the skill appears exclusively in the responsibilities,
+  not in required, preferred or core evidence.
+
+### Q8. Negation representation (D5)
+
+* The existing schema is kept. No separate polarity field is added, and S14 is not introduced.
+* `negated` stays the existing annotation value for polarity or context, not a positive importance.
+* Negated skills are excluded from positive importance agreement and positive skill F1.
+* Resume negation is evaluated through resume-context agreement.
+
+### Q9. Legacy importance agreement
+
+* Binary required-versus-preferred agreement is the primary importance metric.
+* The legacy three-way required/preferred/negated metric is kept as a supplementary diagnostic
+  only. It has no acceptance threshold and no pass/fail effect.
+* Negation is evaluated separately.
+
+### Q10. Recognition by authorities other than AICTE (D7i)
+
+* Both annotators independently verify recognition and relevance using authoritative evidence.
+* They record the authority, the source URL or document reference, the date checked, the
+  institution and programme covered, and what the evidence establishes.
+* Unverified, ambiguous, conflicting or insufficient evidence stays uncertain and is referred for
+  adjudication.
+* The independent adjudicator reviews the evidence and records the determination and rationale.
+* An institution's marketing claims alone are insufficient.
+
+### Q11. Referral of unanimous pair ratings (D7i, D19)
+
+* Unanimous pair ratings may be referred for adjudication, with the referral reason recorded (for
+  example D7i, PGDM equivalence).
+* D19 records the referral before the blind assessment, without revealing the original ratings.
+* Both original ratings are preserved immutably.
+* The adjudicator may confirm or change the score, with documented evidence and rationale.
+
+### Q12. Education status and institution placeholders (D7d)
+
+* `in_progress`: the candidate is pursuing the qualification, or completion has not been
+  established although the expected date has passed.
+* `unknown`: the available evidence cannot establish either status.
+* Graduation is never inferred from a calendar date.
+* Institutions use the existing placeholder convention (for example `University B`). The form
+  `organization_label_001` is not introduced.
+* A data steward assigns stable institution placeholders before annotation, so both annotators
+  receive identical pseudonymized documents. For synthetic documents, the independent creator puts
+  the placeholder directly in the source document.
+* Real-name mappings are kept outside evaluation records, with access restricted to the data
+  steward. The data steward does not annotate, rate or adjudicate.
+* Missing institution information stays absent.
+
+### Q13. Education record matching
+
+* Qualification labels are normalized with a frozen, versioned normalization table plus basic text
+  normalization. Approved equivalents (for example B.Tech and Bachelor of Technology) map to one
+  canonical label. Similar-sounding qualifications are not automatically equivalent.
+* Mandatory targets, as matched-record micro agreement: qualification level, normalized
+  qualification label and completion status.
+* Unmatched records are reported separately through directional precision and recall. They are not
+  automatically disagreements.
+* A qualification missed entirely by one annotator is excluded from the matched-record attribute
+  denominator, and is reflected in the coverage and directional precision and recall diagnostics.
+* Macro agreement is supplementary. Resumes without matched records are reported separately.
+
+### Q14. Candidate-stated experience targets
+
+* Exact and bounded-range candidate-stated claims have separate targets, assessed separately and
+  never pooled. Each applicable target requires at least 80 % within ±3 months.
+* A category with zero eligible cases is reported as `Not Applicable — no eligible cases`. It is not
+  a failure, and it does not make the overall result Not Evaluable.
+* Each category's denominator and coverage are reported.
+* The creator's brief may ask for examples of both claim types without revealing expected labels.
+  The dataset is not forced to manufacture cases.
+
+### Q15. Experience units and discrepancy
+
+* Stated years are converted to months by multiplying by 12.
+* Discrepancy = calculated experience − candidate-stated experience.
+* The original wording and the normalized values are both preserved.
+
+### Q16. Resume skill F1
+
+* Annotator-agreement F1 includes positive, non-negated mentions in the `used`, `aspirational` and
+  `incidental` contexts.
+* The application-accuracy calculation is unchanged and uses `used` only.
+* Lexical coincidences that are not skill mentions are not annotated as skills: "Go getter" is not
+  evidence of Go programming ability.
+
+### Q17. Mention matching (D11e)
+
+* A valid match overlaps by at least 50 % of the longer span.
+* Matching is one-to-one: first maximize the number of valid matches, then the total overlap.
+* Remaining ties are broken deterministically by earliest start, then earliest end.
+
+### Q18. Confidence intervals and minimum sample sizes (D11d)
+
+* Point estimates of Cohen's κ and Krippendorff's α need at least 10 eligible units. Below 10 they
+  are reported as N/A, with the reason.
+* Confidence intervals may be reported below 10 units when a metric-specific method supports a
+  defensible interval. Small samples and wide or unstable intervals are flagged.
+* Confidence-interval bounds are not acceptance gates.
+* Other metrics use method-specific validity criteria; there is no universal minimum sample size.
+* Exact interval methods stay provisional until they are validated and documented.
+
+### Q19. Withdrawal and privacy (D9, D11c)
+
+* Privacy deletion takes precedence over preserving the audit chain.
+* Delete the source document and every identifiable or reconstructive per-document record:
+  extracted text, annotations, ratings, adjudications, packets, document-specific audit entries,
+  identifiable reports and document-specific hashes.
+* Consent ids are never kept in reset reasons; use a generic reason such as `consent withdrawn`.
+* No identifying tombstones are kept.
+* Off-machine audit anchoring is disabled under the current local-only storage policy.
+* The active local audit chain is rebuilt from the remaining eligible records. Run-log references
+  and reports containing withdrawn document identifiers or retired chain hashes are purged. Only a
+  non-identifying maintenance event is recorded.
+* After a withdrawal, a new dataset version and a new frozen test-split checksum are created.
+  Remaining split assignments are kept: the withdrawn item is removed without automatically
+  re-stratifying the remaining documents.
+* The consumed test-run budget is carried forward. A withdrawal-driven re-freeze does not grant a
+  fresh test run.
+* Only genuinely anonymized aggregates that cannot reasonably reconstruct the withdrawn document are
+  kept.
+* This direction supersedes the earlier instruction to mark identifiable reports as superseded.
+* Limitation to document: a local-only hash chain does not give independent tamper evidence
+  equivalent to an external anchor.
+
+### Q20. Access control
+
+* Access controls apply from the synthetic pilot onwards.
+* Individual authenticated application accounts, with pseudonymous evaluation ids.
+* Server-side role-based access control and authorization on every protected operation.
+* No cross-annotator visibility before the permitted stage.
+* Access and submission logs are kept.
+* The independent creator is excluded from evaluation access.
+* A local, self-hosted application server on the designated evaluation machine, with documents and
+  annotations stored locally. No cloud hosting, external identity provider, hosted database,
+  external analytics, telemetry or external API dependency.
+* The server binds to localhost by default. Access from other machines or an on-premises network
+  needs a separate architecture and consent decision.
+* OS-level accounts alone are insufficient.
+
+### Additional review issues
+
+The reconciliation review raised eight further issues.
+
+Five are resolved inside the answers above:
+* issue 1, institution placeholders: Q12;
+* issue 2, withdrawal against the audit chain: Q19;
+* issue 3, the local server: Q20;
+* issue 5, resume F1 against application accuracy: Q16;
+* issue 6, stated-experience categories with no cases: Q14.
+
+Issue 8 is resolved partly in Q13 (education records missed by one annotator) and partly below.
+Issues 4 and 8 are recorded here:
+* **Job-description negation agreement (issue 4).**
+  * A separate mandatory reporting metric: binary polarity, negated versus non-negated.
+  * It reports raw agreement, confusion counts and the denominator, per job description and in
+    aggregate. No pass/fail threshold is approved for it.
+  * Positive importance agreement stays restricted to non-negated skills. The legacy three-way
+    metric stays supplementary. No schema field and no S14.
+* **General experience cutoff (issue 8).** The ongoing-month rule counts through the last complete
+  calendar month before the reference date. For the 2026-11-08 reference date this is October 2026.
+  That is an example for that date, not a permanently hard-coded cutoff.
+
+**Open point (issue 7).** The resolution supplied does not say who may formally refer an item for
+adjudication (a rater, the data steward, or automatically for every disagreement). Q3 and Q11 apply
+to "formally referred" items, so this remains open for the owner.
 
 ## Review of every decision
 
@@ -442,3 +691,21 @@ audit logs until the end of the project. *Depends on:* D11c.
 **D22. Consent template.** *Controls:* the wording real participants agree to. *Effect:* audit §15.6
 requires an approved template before any real collection. *Recommend:* draft one covering
 `DATA_POLICY.md` §1 and the retention date (D11c). *Depends on:* D2, D11c.
+
+**D23. Independent annotator reference accuracy.** *Controls:* how closely each annotator's
+experience figure must match the adjudicated experience reference. *Effect:* it adds an
+annotation-accuracy measure that is separate from inter-annotator agreement (D11a), which compares
+annotators with each other, and from the application's ±6-month tolerance (D20), which it leaves
+unchanged. Each annotator is assessed on their own, so a pooled figure cannot hide one annotator's
+shortfall. It changes no production scoring, extraction behaviour or application threshold. The
+months it compares are counted under D7e as of the D17 reference date. **Decision: approved
+2026-11-09 by explicit project-owner approval.** Approved wording: "Each annotator must
+independently achieve at least 80% accuracy within ±3 months of the adjudicated experience
+reference. Calculate and report accuracy separately for each annotator; pooling annotators is
+prohibited. Report the eligible denominator. This measure evaluates annotation accuracy and does
+not alter the production ATS scoring system or D20's application tolerance." The approval adds no
+acceptance rule or sample-size requirement beyond this wording and the existing applicable
+decisions. *Recommend:* no further owner decision is needed on the approved wording. No code
+computes the measure yet; computing and reporting it is an evaluation change that needs separate
+authorization. The related pending owner directions (Q2–Q4 under "Phase 5.2C owner clarifications")
+are not part of this approval. *Depends on:* D7e, D17.
