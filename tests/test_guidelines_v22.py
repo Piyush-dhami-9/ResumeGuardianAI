@@ -83,11 +83,11 @@ def test_directed_rules_stay_provisional_and_nothing_is_approved() -> None:
 
 def test_register_records_directions_not_approvals() -> None:
     register = decisions.register()
-    # the 2.2 directions approve nothing; D23 was added and approved separately by the owner on 2026-11-09
+    # the 2.2 directions approve nothing; D23 was added and approved separately by the owner on 2026-11-09, amended 2026-11-10
     approved = {"D17", "D23"}
     assert {d for d, status in register.items() if status.startswith("Approved")} == approved
     assert register["D17"] == "Approved 2026-11-08 (owner)"
-    assert register["D23"] == "Approved 2026-11-09 (owner)"
+    assert register["D23"] == "Approved 2026-11-10 (owner)"
     assert all(register[d] == "Pending" for d in register if d not in approved)
     assert len(register) == 38  # the 37 decisions of 2.2, plus D23
     text = (EVAL / "DECISIONS.md").read_text(encoding="utf-8")

@@ -300,9 +300,9 @@ def test_rating_rows_are_nested_so_each_pair_has_one_score() -> None:
 def test_register_dependencies_and_owner_proposals() -> None:
     text = (EVAL / "DECISIONS.md").read_text()
     register = decisions.register()
-    approved = {"D17", "D23"}  # D23 added and approved by the owner on 2026-11-09
+    approved = {"D17", "D23"}  # D23 added and approved by the owner on 2026-11-09, amended 2026-11-10
     assert len(register) == 38 and register["D17"] == "Approved 2026-11-08 (owner)"
-    assert register["D23"] == "Approved 2026-11-09 (owner)"
+    assert register["D23"] == "Approved 2026-11-10 (owner)"
     assert {status for d, status in register.items() if d not in approved} == {"Pending"}
     rows = {cells[0]: cells for cells in ([c.strip() for c in line.strip("|").split("|")]
                                           for line in text.splitlines() if line.startswith("| D"))}

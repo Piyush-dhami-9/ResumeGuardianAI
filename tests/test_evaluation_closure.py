@@ -332,7 +332,7 @@ def test_every_decision_is_reviewed_and_statuses_are_current() -> None:
 
     text = (ROOT / "eval" / "DECISIONS.md").read_text()
     register = decisions.register()
-    assert len(register) == 38  # 27 from 5.2A/5.2B, plus D7i, D7j and D15-D22 (5.2C), plus D23 (2026-11-09)
+    assert len(register) == 38  # 27 from 5.2A/5.2B, plus D7i, D7j and D15-D22 (5.2C), plus D23 (added 2026-11-09)
     rows = [line for line in text.splitlines() if line.startswith("| D")]
     for row in rows:
         cells = [c.strip() for c in row.strip("|").split("|")]
@@ -343,10 +343,11 @@ def test_every_decision_is_reviewed_and_statuses_are_current() -> None:
         paragraph = section[1].split("\n\n**", 1)[0]
         assert "*Controls:*" in paragraph and "*Effect:*" in paragraph and "*Recommend:*" in paragraph, decision
     # nothing approved without the owner: D17 (pilot reference date) was approved explicitly on 2026-11-08
-    # and D23 (independent annotator reference accuracy) on 2026-11-09; every other decision is pending
+    # and D23 (independent annotator reference accuracy) on 2026-11-09, amended on 2026-11-10;
+    # every other decision is pending
     approved = {"D17", "D23"}
     assert {d for d, status in register.items() if status.startswith("Approved")} == approved
     assert register["D17"] == "Approved 2026-11-08 (owner)"
-    assert register["D23"] == "Approved 2026-11-09 (owner)"
+    assert register["D23"] == "Approved 2026-11-10 (owner)"
     assert decisions.pending() == [d for d in register if d not in approved]
     assert all(register[d] == "Pending" for d in register if d not in approved)

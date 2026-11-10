@@ -15,14 +15,16 @@ an approval** either: the three decisions stay `Pending`, and their rules stay m
 Guidelines 2.1 is preserved unchanged in `guidelines-v2.1.md`.
 
 **Owner approval of D23.** On 2026-11-09 the project owner approved D23, independent annotator
-reference accuracy, as a new decision. D17 and D23 are the only `Approved` decisions. D20 is
-unchanged.
+reference accuracy, as a new decision. On 2026-11-10 the owner approved an amendment adding D23's
+eligibility and missing-value policy; the 2026-11-10 amendment governs the current decision as a
+whole. D17 and D23 are the only `Approved` decisions. D20 is unchanged.
 
 **Phase 5.2C owner clarifications.** On 2026-11-09 the project owner answered the 20 questions of the
 Phase 5.2C policy reconciliation and resolved further review issues. They are recorded under
 "Phase 5.2C owner clarifications (2026-11-09)" below. Each is an *Owner direction — Pending*, **not
 an approval**: no status changes because of them, and none is yet drafted into the guidelines,
-schemas or code.
+schemas or code. The exception is the D23 eligibility and missing-value policy at the end of that
+section, which the owner approved on 2026-11-10 as an amendment to D23.
 
 **How to record a decision**
 
@@ -38,7 +40,7 @@ schemas or code.
 IDs D1–D11 come from the Phase 5.2A readiness audit (§13). Letters split a decision into its
 separate questions. D12–D14 were raised during Phase 5.2B; D7i, D7j and D15–D22 come from the
 Phase 5.2C decision review and the owner's pilot requirements. D23 was added on 2026-11-09 by
-the project owner.
+the project owner and amended by the owner on 2026-11-10.
 
 "Needed by" says when a decision must be made:
 * **pilot:** before the pilot starts, because it changes how pilot items are written, annotated,
@@ -91,7 +93,7 @@ the project owner.
 | D20 | Evaluation tolerances for the application | `EXPERIENCE_TOLERANCE_MONTHS = 6`, `NDCG_K = 5` | `harness.py` | real data | D7e | Pending |
 | D21 | Pseudonym mapping and retention of non-document records | Not defined: who `ann01` is; how long packets, reports and audit logs are kept | `DATA_POLICY.md` | real data | D11c | Pending |
 | D22 | Consent template | None exists; `DATA_POLICY.md` §1 lists what consent must cover | — | real data | D2, D11c | Pending |
-| D23 | Independent annotator reference accuracy | **Decision:** each annotator must independently achieve at least 80 % accuracy within ±3 months of the adjudicated experience reference. Accuracy is calculated and reported separately for each annotator; pooling annotators is prohibited. The eligible denominator is reported. The measure evaluates annotation accuracy; it does not alter the production ATS scoring system or D20's application tolerance. Basis: explicit project-owner approval. Not in guidelines 2.2, and no code computes it yet | — | pilot | D7e, D17 | Approved 2026-11-09 (owner) |
+| D23 | Independent annotator reference accuracy | **Decision:** each annotator must independently achieve at least 80 % accuracy within ±3 months of the adjudicated experience reference. Accuracy is calculated and reported separately for each annotator; pooling annotators is prohibited. The eligible denominator is reported. The measure evaluates annotation accuracy; it does not alter the production ATS scoring system or D20's application tolerance. Eligibility and missing values: every experience item with a valid numeric adjudicated reference is included; missing, omitted or non-numeric annotator estimates count as incorrect when the adjudicated reference is valid; cases without a reliable adjudicated reference are excluded; excluded and unadjudicable cases are reported separately, alongside each annotator's eligible denominator; accuracy is calculated independently for each annotator and results are never pooled. Basis: explicit project-owner approval. Core wording first approved 2026-11-09; eligibility and missing-value policy approved by the project owner on 2026-11-10, and the 2026-11-10 amendment governs the current decision as a whole. Not in guidelines 2.2, and no code computes it yet | — | pilot | D7e, D17 | Approved 2026-11-10 (owner) |
 
 ## Dependencies of the guidelines 2.2 directions
 
@@ -119,7 +121,9 @@ decisions should be approved together.
 
 ## Phase 5.2C owner clarifications (2026-11-09)
 
-**Status of this section.** Every item below is an *Owner direction — Pending*. It records the
+**Status of this section.** Every item below is an *Owner direction — Pending*, except the final
+subsection, the D23 eligibility and missing-value policy, which the owner approved on 2026-11-10 as
+an amendment to D23. Each pending item records the
 policy the project owner intends; it is **not an approval**, and it authorizes no change to the
 guidelines, schemas, code, tests or data. No decision status changes because of it. The only
 approval given on 2026-11-09 is D23 (see its review). Where a direction differs from the "Default in
@@ -366,8 +370,10 @@ Issues 4, 7 and 8 are recorded here:
 
 ### D23 — Eligibility and missing-value policy
 
-*Owner direction — Pending.* This clarifies how D23 is applied. It does not change D23's approved
-wording, its 80 % threshold, its ±3-month tolerance or its approval date.
+*Approved 2026-11-10 by the project owner* as an amendment to D23 (see its review). It was first
+recorded here as an *Owner direction — Pending*. It clarifies how D23 is applied and leaves D23's
+80 % threshold, ±3-month tolerance, independent per-annotator calculation and no-pooling
+requirement unchanged.
 
 1. Include every experience item with a valid numeric adjudicated reference.
 2. Missing, omitted or non-numeric annotator estimates count as incorrect when the adjudicated
@@ -721,14 +727,22 @@ annotation-accuracy measure that is separate from inter-annotator agreement (D11
 annotators with each other, and from the application's ±6-month tolerance (D20), which it leaves
 unchanged. Each annotator is assessed on their own, so a pooled figure cannot hide one annotator's
 shortfall. It changes no production scoring, extraction behaviour or application threshold. The
-months it compares are counted under D7e as of the D17 reference date. **Decision: approved
-2026-11-09 by explicit project-owner approval.** Approved wording: "Each annotator must
+months it compares are counted under D7e as of the D17 reference date. **Decision: core wording
+first approved 2026-11-09; eligibility and missing-value policy approved by the project owner on
+2026-11-10. The 2026-11-10 amendment governs the current decision as a whole.** Core wording
+approved 2026-11-09: "Each annotator must
 independently achieve at least 80% accuracy within ±3 months of the adjudicated experience
 reference. Calculate and report accuracy separately for each annotator; pooling annotators is
 prohibited. Report the eligible denominator. This measure evaluates annotation accuracy and does
-not alter the production ATS scoring system or D20's application tolerance." The approval adds no
-acceptance rule or sample-size requirement beyond this wording and the existing applicable
-decisions. *Recommend:* no further owner decision is needed on the approved wording. No code
+not alter the production ATS scoring system or D20's application tolerance." Amendment approved
+2026-11-10: (1) include every experience item with a valid numeric adjudicated reference;
+(2) missing, omitted or non-numeric annotator estimates count as incorrect when the adjudicated
+reference is valid; (3) exclude cases without a reliable adjudicated reference; (4) report excluded
+and unadjudicable cases separately, alongside each annotator's eligible denominator; (5) calculate
+accuracy independently for each annotator and never pool results. The amendment leaves the 80 %
+threshold, the ±3-month tolerance, the independent calculation and the no-pooling requirement
+unchanged. Neither approval adds any other acceptance rule or sample-size requirement beyond this
+wording and the existing applicable decisions. *Recommend:* no further owner decision is needed on the approved wording. No code
 computes the measure yet; computing and reporting it is an evaluation change that needs separate
 authorization. The related pending owner directions (Q2–Q4 under "Phase 5.2C owner clarifications")
 are not part of this approval. *Depends on:* D7e, D17.
